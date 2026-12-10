@@ -74,10 +74,21 @@ licence = "MIT"
 kind = "stroke"
 stroke_width = 2.0
 
+[[set]]
+id = "material"
+title = "Material Symbols (Rounded, filled)"
+licence = "Apache-2.0"
+kind = "fill"
+drawing_stroke_width = 80.0
+stroke_drawings = [
+    "suite-extract-clip", "suite-extract-clip-box", "suite-fx-boxed", "suite-fx-off", "suite-go-to-in", "suite-go-to-out", "suite-insert-clip", "suite-insert-clip-box", "suite-keyframe-diamond", "suite-keyframe-diamond-outline", "suite-lift-clip", "suite-lift-clip-box", "suite-mark-in", "suite-mark-in-brace", "suite-mark-out", "suite-mark-out-brace", "suite-next-edit", "suite-overwrite-clip", "suite-overwrite-clip-box", "suite-play-in-to-out", "suite-previous-edit", "suite-rolling-edit", "suite-slide", "suite-slip",
+]
+
 [[icon]]
 name = "camera"
 directional = false
 phosphor = "camera"
+material = "photo-camera"
 lucide = "camera"
 carbon = "camera"
 tabler = "camera"
@@ -86,6 +97,7 @@ tabler = "camera"
 name = "loop"
 directional = false
 phosphor = "repeat"
+material = "repeat"
 lucide = "repeat"
 carbon = "repeat"
 tabler = "repeat"
@@ -94,6 +106,7 @@ tabler = "repeat"
 name = "wrench"
 directional = false
 phosphor = "wrench"
+material = "build"
 lucide = "wrench"
 tabler = "tool"
 
@@ -101,6 +114,7 @@ tabler = "tool"
 name = "film"
 directional = false
 phosphor = "film-strip"
+material = "movie"
 lucide = "film"
 tabler = "movie"
 
@@ -108,6 +122,7 @@ tabler = "movie"
 name = "audio"
 directional = false
 phosphor = "waveform"
+material = "graphic-eq"
 lucide = "audio-waveform"
 carbon = "waveform"
 tabler = "waveform"
@@ -116,6 +131,7 @@ tabler = "waveform"
 name = "bell"
 directional = false
 phosphor = "bell"
+material = "notifications"
 lucide = "bell"
 carbon = "notification"
 tabler = "bell"
@@ -124,6 +140,7 @@ tabler = "bell"
 name = "code"
 directional = false
 phosphor = "code"
+material = "code"
 lucide = "code-xml"
 carbon = "code"
 tabler = "code"
@@ -132,6 +149,7 @@ tabler = "code"
 name = "export"
 directional = false
 phosphor = "export"
+material = "upload"
 lucide = "upload"
 carbon = "export"
 tabler = "upload"
@@ -140,6 +158,7 @@ tabler = "upload"
 name = "import"
 directional = false
 phosphor = "download"
+material = "download"
 lucide = "download"
 carbon = "download"
 tabler = "download"
@@ -148,6 +167,7 @@ tabler = "download"
 name = "captions"
 directional = false
 phosphor = "closed-captioning"
+material = "closed-caption"
 lucide = "captions"
 carbon = "closed-caption"
 tabler = "text-caption"
@@ -156,6 +176,7 @@ tabler = "text-caption"
 name = "stopwatch"
 directional = false
 phosphor = "timer"
+material = "timer"
 lucide = "timer"
 carbon = "timer"
 tabler = "stopwatch"
@@ -164,12 +185,14 @@ tabler = "stopwatch"
 name = "drive"
 directional = false
 phosphor = "hard-drive"
+material = "hard-drive"
 lucide = "hard-drive"
 
 [[icon]]
 name = "network"
 directional = false
 phosphor = "share-network"
+material = "lan"
 lucide = "network"
 carbon = "network--1"
 tabler = "network"
@@ -178,6 +201,7 @@ tabler = "network"
 name = "music_note"
 directional = false
 phosphor = "music-note"
+material = "music-note"
 lucide = "music"
 carbon = "music"
 tabler = "music"
@@ -187,6 +211,7 @@ name = "close"
 directional = false
 lucide = "x"
 phosphor = "x"
+material = "close"
 carbon = "close"
 tabler = "x"
 
@@ -195,6 +220,7 @@ name = "chat"
 directional = false
 lucide = "message-square"
 phosphor = "chat"
+material = "chat"
 carbon = "chat"
 tabler = "message"
 
@@ -203,6 +229,7 @@ name = "workspaces"
 directional = false
 lucide = "panels-top-left"
 phosphor = "layout"
+material = "dashboard"
 carbon = "template"
 tabler = "layout-2"
 
@@ -210,22 +237,26 @@ tabler = "layout-2"
 name = "fx_off"
 directional = false
 phosphor = "fx-off"
+material = "suite-fx-off"
 
 [[icon]]
 name = "razor"
 directional = false
 phosphor = "razor"
+material = "content-cut"
 
 # A selection tool's solid arrow; `mouse_pointer_2` is the outlined pointer.
 [[icon]]
 name = "selection_arrow"
 directional = false
 phosphor = "selection-arrow"
+material = "arrow-selector-tool"
 
 [[icon]]
 name = "marker"
 directional = false
 phosphor = "marker"
+material = "bookmark"
 
 [[icon]]
 name = "track_select_forward"
@@ -246,6 +277,7 @@ phosphor = "ripple-edit"
 name = "rolling_edit"
 directional = false
 phosphor = "rolling-edit"
+material = "suite-rolling-edit"
 
 [[icon]]
 name = "rate_stretch"
@@ -256,56 +288,67 @@ phosphor = "rate-stretch"
 name = "remix"
 directional = false
 phosphor = "remix"
+material = "music-cast"
 
 [[icon]]
 name = "slip"
 directional = false
 phosphor = "slip"
+material = "suite-slip"
 
 [[icon]]
 name = "slide"
 directional = false
 phosphor = "slide"
+material = "suite-slide"
 
 [[icon]]
 name = "go_to_in"
 directional = true
 phosphor = "go-to-in"
+material = "suite-go-to-in"
 
 [[icon]]
 name = "go_to_out"
 directional = true
 phosphor = "go-to-out"
+material = "suite-go-to-out"
 
 [[icon]]
 name = "previous_edit"
 directional = true
 phosphor = "previous-edit"
+material = "suite-previous-edit"
 
 [[icon]]
 name = "next_edit"
 directional = true
 phosphor = "next-edit"
+material = "suite-next-edit"
 
 [[icon]]
 name = "sequence"
 directional = false
 phosphor = "sequence"
+material = "view-timeline"
 
 [[icon]]
 name = "nest"
 directional = false
 phosphor = "nest"
+material = "stacks"
 
 [[icon]]
 name = "proxy"
 directional = false
 phosphor = "proxy"
+material = "switch-video"
 
 [[icon]]
 name = "freeform_view"
 directional = false
 phosphor = "freeform-view"
+material = "dashboard-customize"
 
 [[icon]]
 name = "track_mask_backward"
@@ -331,47 +374,56 @@ phosphor = "track-mask-forward"
 name = "automate"
 directional = false
 phosphor = "automate"
+material = "automation"
 
 [[icon]]
 name = "film_audio"
 directional = false
 phosphor = "film-audio"
+material = "movie-info"
 
 [[icon]]
 name = "sound_effect"
 directional = false
 phosphor = "sound-effect"
+material = "brand-awareness"
 
 [[icon]]
 name = "ambience"
 directional = false
 phosphor = "ambience"
+material = "forest"
 
 [[icon]]
 name = "play_in_to_out"
 directional = false
 phosphor = "play-in-to-out"
+material = "suite-play-in-to-out"
 
 [[icon]]
 name = "sort"
 directional = false
 phosphor = "sort-bars"
+material = "sort"
 
 [[icon]]
 name = "offline"
 directional = false
 phosphor = "offline"
+material = "link-off"
 
 [[icon]]
 name = "save_to_preset"
 directional = false
 phosphor = "save-to-preset"
+material = "bookmark-add"
 
 [[icon]]
 name = "chevron_down"
 directional = false
 lucide = "chevron-down"
 phosphor = "caret-down"
+material = "keyboard-arrow-down"
 carbon = "chevron--down"
 tabler = "chevron-down"
 
@@ -380,6 +432,7 @@ name = "chevron_up"
 directional = false
 lucide = "chevron-up"
 phosphor = "caret-up"
+material = "keyboard-arrow-up"
 carbon = "chevron--up"
 tabler = "chevron-up"
 
@@ -388,6 +441,7 @@ name = "chevron_left"
 directional = true
 lucide = "chevron-left"
 phosphor = "caret-left"
+material = "chevron-left"
 carbon = "chevron--left"
 tabler = "chevron-left"
 
@@ -396,6 +450,7 @@ name = "chevron_right"
 directional = true
 lucide = "chevron-right"
 phosphor = "caret-right"
+material = "chevron-right"
 carbon = "chevron--right"
 tabler = "chevron-right"
 
@@ -404,6 +459,7 @@ name = "chevrons_left"
 directional = true
 lucide = "chevrons-left"
 phosphor = "caret-double-left"
+material = "keyboard-double-arrow-left"
 carbon = "double-chevron--left"
 tabler = "chevrons-left"
 
@@ -412,6 +468,7 @@ name = "chevrons_right"
 directional = true
 lucide = "chevrons-right"
 phosphor = "caret-double-right"
+material = "keyboard-double-arrow-right"
 carbon = "double-chevron--right"
 tabler = "chevrons-right"
 
@@ -420,6 +477,7 @@ name = "more"
 directional = false
 lucide = "ellipsis"
 phosphor = "dots-three"
+material = "more-horiz"
 carbon = "overflow-menu--horizontal"
 tabler = "dots"
 
@@ -428,6 +486,7 @@ name = "menu"
 directional = false
 lucide = "menu"
 phosphor = "list"
+material = "menu"
 carbon = "menu"
 tabler = "menu-2"
 
@@ -436,6 +495,7 @@ name = "plus"
 directional = false
 lucide = "plus"
 phosphor = "plus"
+material = "add"
 carbon = "add"
 tabler = "plus"
 
@@ -444,6 +504,7 @@ name = "minus"
 directional = false
 lucide = "minus"
 phosphor = "minus"
+material = "remove"
 carbon = "subtract"
 tabler = "minus"
 
@@ -452,6 +513,7 @@ name = "check"
 directional = false
 lucide = "check"
 phosphor = "check"
+material = "check"
 carbon = "checkmark"
 tabler = "check"
 
@@ -460,6 +522,7 @@ name = "search"
 directional = false
 lucide = "search"
 phosphor = "magnifying-glass"
+material = "search"
 carbon = "search"
 tabler = "search"
 
@@ -468,6 +531,7 @@ name = "zoom_in"
 directional = false
 lucide = "zoom-in"
 phosphor = "magnifying-glass-plus"
+material = "zoom-in"
 carbon = "zoom--in"
 tabler = "zoom-in"
 
@@ -476,6 +540,7 @@ name = "zoom_out"
 directional = false
 lucide = "zoom-out"
 phosphor = "magnifying-glass-minus"
+material = "zoom-out"
 carbon = "zoom--out"
 tabler = "zoom-out"
 
@@ -484,6 +549,7 @@ name = "settings"
 directional = false
 lucide = "settings"
 phosphor = "gear"
+material = "settings"
 carbon = "settings"
 tabler = "settings"
 
@@ -492,6 +558,7 @@ name = "trash"
 directional = false
 lucide = "trash"
 phosphor = "trash"
+material = "delete"
 carbon = "trash-can"
 tabler = "trash"
 
@@ -500,6 +567,7 @@ name = "copy"
 directional = false
 lucide = "copy"
 phosphor = "copy"
+material = "content-copy"
 carbon = "copy"
 tabler = "copy"
 
@@ -508,6 +576,7 @@ name = "save"
 directional = false
 lucide = "save"
 phosphor = "floppy-disk"
+material = "save"
 carbon = "save"
 tabler = "device-floppy"
 
@@ -516,6 +585,7 @@ name = "folder_open"
 directional = false
 lucide = "folder-open"
 phosphor = "folder-open"
+material = "folder-open"
 carbon = "folder--open"
 tabler = "folder-open"
 
@@ -524,6 +594,7 @@ name = "new_file"
 directional = false
 lucide = "file-plus"
 phosphor = "file-plus"
+material = "note-add"
 carbon = "document--add"
 tabler = "file-plus"
 
@@ -532,6 +603,7 @@ name = "undo"
 directional = true
 lucide = "undo-2"
 phosphor = "arrow-u-up-left"
+material = "undo"
 carbon = "undo"
 tabler = "arrow-back-up"
 
@@ -540,6 +612,7 @@ name = "redo"
 directional = true
 lucide = "redo-2"
 phosphor = "arrow-u-up-right"
+material = "redo"
 carbon = "redo"
 tabler = "arrow-forward-up"
 
@@ -548,6 +621,7 @@ name = "eye"
 directional = false
 lucide = "eye"
 phosphor = "eye"
+material = "visibility"
 carbon = "view"
 tabler = "eye"
 
@@ -556,6 +630,7 @@ name = "eye_off"
 directional = false
 lucide = "eye-off"
 phosphor = "eye-slash"
+material = "visibility-off"
 carbon = "view--off"
 tabler = "eye-off"
 
@@ -564,6 +639,7 @@ name = "lock"
 directional = false
 lucide = "lock"
 phosphor = "lock"
+material = "lock"
 carbon = "locked"
 tabler = "lock"
 
@@ -572,6 +648,7 @@ name = "lock_open"
 directional = false
 lucide = "lock-open"
 phosphor = "lock-open"
+material = "lock-open-right"
 carbon = "unlocked"
 tabler = "lock-open"
 
@@ -580,6 +657,7 @@ name = "layers"
 directional = false
 lucide = "layers"
 phosphor = "stack"
+material = "layers"
 carbon = "layers"
 tabler = "stack-2"
 
@@ -588,6 +666,7 @@ name = "link"
 directional = false
 lucide = "link"
 phosphor = "link"
+material = "link"
 carbon = "link"
 tabler = "link"
 
@@ -596,6 +675,7 @@ name = "link_layers"
 directional = false
 lucide = "link-2"
 phosphor = "link-simple-horizontal"
+material = "add-link"
 carbon = "link"
 tabler = "link"
 
@@ -604,6 +684,7 @@ name = "unlink"
 directional = false
 lucide = "unlink"
 phosphor = "link-break"
+material = "link-off"
 carbon = "unlink"
 tabler = "link-off"
 
@@ -612,6 +693,7 @@ name = "float"
 directional = false
 lucide = "external-link"
 phosphor = "arrow-square-out"
+material = "open-in-new"
 carbon = "launch"
 tabler = "external-link"
 
@@ -620,6 +702,7 @@ name = "open"
 directional = false
 lucide = "external-link"
 phosphor = "arrow-square-out"
+material = "open-in-new"
 carbon = "launch"
 tabler = "external-link"
 
@@ -628,6 +711,7 @@ name = "image"
 directional = false
 lucide = "image"
 phosphor = "image"
+material = "image"
 carbon = "image"
 tabler = "photo"
 
@@ -636,6 +720,7 @@ name = "text"
 directional = false
 lucide = "type"
 phosphor = "text-t"
+material = "title"
 carbon = "text--font"
 tabler = "typography"
 
@@ -643,27 +728,32 @@ tabler = "typography"
 name = "font_variable"
 directional = false
 phosphor = "font-variable"
+material = "variable-add"
 
 [[icon]]
 name = "text_warp"
 directional = false
 phosphor = "text-warp"
+material = "text-rotation-none"
 
 [[icon]]
 name = "type_mask"
 directional = false
 phosphor = "type-mask"
+material = "format-shapes"
 
 [[icon]]
 name = "type_mask_vertical"
 directional = false
 phosphor = "type-mask-vertical"
+material = "text-rotate-vertical"
 
 [[icon]]
 name = "square"
 directional = false
 lucide = "square"
 phosphor = "square"
+material = "square"
 carbon = "square--outline"
 tabler = "square"
 
@@ -672,6 +762,7 @@ name = "circle"
 directional = false
 lucide = "circle"
 phosphor = "circle"
+material = "circle"
 carbon = "circle--outline"
 tabler = "circle"
 
@@ -679,12 +770,14 @@ tabler = "circle"
 name = "circle_filled"
 directional = false
 phosphor = "circle-filled"
+material = "circle"
 
 [[icon]]
 name = "move"
 directional = false
 lucide = "move"
 phosphor = "arrows-out-cardinal"
+material = "open-with"
 carbon = "move"
 tabler = "arrows-move"
 
@@ -693,6 +786,7 @@ name = "hand"
 directional = false
 lucide = "hand"
 phosphor = "hand"
+material = "pan-tool"
 carbon = "touch--1"
 tabler = "hand-stop"
 
@@ -701,6 +795,7 @@ name = "rotate_cw"
 directional = false
 lucide = "rotate-cw"
 phosphor = "arrow-clockwise"
+material = "rotate-right"
 carbon = "rotate--clockwise"
 tabler = "rotate-clockwise"
 
@@ -709,6 +804,7 @@ name = "brush"
 directional = false
 lucide = "brush"
 phosphor = "paint-brush"
+material = "brush"
 carbon = "paint-brush"
 tabler = "brush"
 
@@ -717,6 +813,7 @@ name = "pencil"
 directional = false
 lucide = "pencil"
 phosphor = "pencil-simple"
+material = "edit"
 carbon = "edit"
 tabler = "pencil"
 
@@ -725,6 +822,7 @@ name = "eraser"
 directional = false
 lucide = "eraser"
 phosphor = "eraser"
+material = "ink-eraser"
 carbon = "erase"
 tabler = "eraser"
 
@@ -733,6 +831,7 @@ name = "eyedropper"
 directional = false
 lucide = "pipette"
 phosphor = "eyedropper"
+material = "colorize"
 carbon = "eyedropper"
 tabler = "color-picker"
 
@@ -741,6 +840,7 @@ name = "info"
 directional = false
 lucide = "info"
 phosphor = "info"
+material = "info"
 carbon = "information"
 tabler = "info-circle"
 
@@ -748,12 +848,14 @@ tabler = "info-circle"
 name = "bug"
 directional = false
 phosphor = "bug"
+material = "bug-report"
 
 [[icon]]
 name = "warning"
 directional = false
 lucide = "triangle-alert"
 phosphor = "warning"
+material = "warning"
 carbon = "warning--alt"
 tabler = "alert-triangle"
 
@@ -761,12 +863,14 @@ tabler = "alert-triangle"
 name = "warning_filled"
 directional = false
 phosphor = "warning-filled"
+material = "warning"
 
 [[icon]]
 name = "web_colors"
 directional = false
 lucide = "box"
 phosphor = "cube"
+material = "deployed-code"
 carbon = "cube"
 tabler = "cube"
 
@@ -775,6 +879,7 @@ name = "success"
 directional = false
 lucide = "circle-check"
 phosphor = "check-circle"
+material = "check-circle"
 carbon = "checkmark--outline"
 tabler = "circle-check"
 
@@ -783,6 +888,7 @@ name = "error"
 directional = false
 lucide = "circle-alert"
 phosphor = "warning-circle"
+material = "error"
 carbon = "error--outline"
 tabler = "alert-circle"
 
@@ -790,6 +896,7 @@ tabler = "alert-circle"
 name = "adjustment_layer"
 directional = false
 phosphor = "adjustment-layer"  # drawn in Phosphor's style: a half-filled ring, after PhotoCraft's
+material = "tune"
 carbon = "contrast"
 tabler = "contrast-2"
 
@@ -797,87 +904,104 @@ tabler = "contrast-2"
 name = "adjustment_black_white"
 directional = false
 phosphor = "adjustment-black-white"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "filter-b-and-w"
 
 [[icon]]
 name = "adjustment_brightness_contrast"
 directional = false
 phosphor = "adjustment-brightness-contrast"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "brightness-6"
 
 [[icon]]
 name = "adjustment_channel_mixer"
 directional = false
 phosphor = "adjustment-channel-mixer"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "instant-mix"
 
 [[icon]]
 name = "adjustment_color_balance"
 directional = false
 phosphor = "adjustment-color-balance"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "balance"
 
 [[icon]]
 name = "adjustment_color_lookup"
 directional = false
 phosphor = "adjustment-color-lookup"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "table-chart"
 
 [[icon]]
 name = "adjustment_curves"
 directional = false
 phosphor = "adjustment-curves"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "show-chart"
 
 [[icon]]
 name = "adjustment_exposure"
 directional = false
 phosphor = "adjustment-exposure"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "exposure"
 
 [[icon]]
 name = "adjustment_gradient_map"
 directional = false
 phosphor = "adjustment-gradient-map"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "gradient"
 
 [[icon]]
 name = "adjustment_hue_saturation"
 directional = false
 phosphor = "adjustment-hue-saturation"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "palette"
 
 [[icon]]
 name = "adjustment_invert"
 directional = false
 phosphor = "adjustment-invert"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "invert-colors"
 
 [[icon]]
 name = "adjustment_levels"
 directional = false
 phosphor = "adjustment-levels"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "equalizer"
 
 [[icon]]
 name = "adjustment_photo_filter"
 directional = false
 phosphor = "adjustment-photo-filter"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "filter-vintage"
 
 [[icon]]
 name = "adjustment_posterize"
 directional = false
 phosphor = "adjustment-posterize"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "texture"
 
 [[icon]]
 name = "adjustment_selective_color"
 directional = false
 phosphor = "adjustment-selective-color"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "format-color-fill"
 
 [[icon]]
 name = "adjustment_threshold"
 directional = false
 phosphor = "adjustment-threshold"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "contrast"
 
 [[icon]]
 name = "adjustment_vibrance"
 directional = false
 phosphor = "adjustment-vibrance"  # drawn in Phosphor's style: the adjustment's own glyph, no match in any set
+material = "colors"
 
 [[icon]]
 name = "align_center"
 directional = false
 lucide = "align-center"
 phosphor = "text-align-center"
+material = "format-align-center"
 carbon = "text--align--center"
 tabler = "align-center"
 
@@ -886,6 +1010,7 @@ name = "align_justify"
 directional = false
 lucide = "align-justify"
 phosphor = "text-align-justify"
+material = "format-align-justify"
 carbon = "text--align--justify"
 tabler = "align-justified"
 
@@ -894,6 +1019,7 @@ name = "align_left"
 directional = false
 lucide = "align-left"
 phosphor = "text-align-left"
+material = "format-align-left"
 carbon = "text--align--left"
 tabler = "align-left"
 
@@ -902,6 +1028,7 @@ name = "align_right"
 directional = false
 lucide = "align-right"
 phosphor = "text-align-right"
+material = "format-align-right"
 carbon = "text--align--right"
 tabler = "align-right"
 
@@ -910,6 +1037,7 @@ name = "align_edge_bottom"
 directional = false
 lucide = "align-end-horizontal"
 phosphor = "align-bottom"
+material = "align-vertical-bottom"
 carbon = "align--vertical-bottom"
 tabler = "layout-align-bottom"  # near: one box instead of two
 
@@ -918,6 +1046,7 @@ name = "align_edge_hcenter"
 directional = false
 lucide = "align-center-vertical"
 phosphor = "align-center-horizontal"
+material = "align-horizontal-center"
 carbon = "align--horizontal-center"
 tabler = "layout-align-center"  # near: one box instead of two
 
@@ -926,6 +1055,7 @@ name = "align_edge_left"
 directional = false
 lucide = "align-start-vertical"
 phosphor = "align-left"
+material = "align-horizontal-left"
 carbon = "align--horizontal-left"
 tabler = "layout-align-left"  # near: one box instead of two
 
@@ -934,6 +1064,7 @@ name = "align_edge_right"
 directional = false
 lucide = "align-end-vertical"
 phosphor = "align-right"
+material = "align-horizontal-right"
 carbon = "align--horizontal-right"
 tabler = "layout-align-right"  # near: one box instead of two
 
@@ -942,6 +1073,7 @@ name = "align_edge_top"
 directional = false
 lucide = "align-start-horizontal"
 phosphor = "align-top"
+material = "align-vertical-top"
 carbon = "align--vertical-top"
 tabler = "layout-align-top"  # near: one box instead of two
 
@@ -950,6 +1082,7 @@ name = "align_edge_vcenter"
 directional = false
 lucide = "align-center-horizontal"
 phosphor = "align-center-vertical"
+material = "align-vertical-center"
 carbon = "align--vertical-center"
 tabler = "layout-align-middle"  # near: one box instead of two
 
@@ -958,6 +1091,7 @@ name = "app_window"
 directional = false
 lucide = "app-window"
 phosphor = "app-window"
+material = "web-asset"
 carbon = "application--web"  # near: browser window with address bar
 tabler = "app-window"
 
@@ -966,6 +1100,7 @@ name = "swap_horizontal"
 directional = false
 lucide = "arrow-left-right"
 phosphor = "arrows-left-right"
+material = "swap-horiz"
 carbon = "arrows--horizontal"
 tabler = "arrows-exchange"
 
@@ -974,6 +1109,7 @@ name = "swap_vertical"
 directional = false
 lucide = "arrow-up-down"
 phosphor = "arrows-down-up"
+material = "swap-vert"
 carbon = "arrows--vertical"
 tabler = "arrows-down-up"
 
@@ -993,6 +1129,7 @@ name = "flip_horizontal"
 directional = false
 lucide = "flip-horizontal"
 phosphor = "flip-horizontal"
+material = "flip"
 tabler = "flip-horizontal"
 
 [[icon]]
@@ -1000,18 +1137,21 @@ name = "flip_vertical"
 directional = false
 lucide = "flip-vertical"
 phosphor = "flip-vertical"
+material = "flip"
 tabler = "flip-vertical"
 
 [[icon]]
 name = "scale_horizontal"
 directional = false
 phosphor = "arrows-out-line-horizontal"
+material = "width-wide"
 tabler = "arrow-autofit-width"
 
 [[icon]]
 name = "scale_vertical"
 directional = false
 phosphor = "arrows-out-line-vertical"
+material = "height"
 tabler = "arrow-autofit-height"
 
 [[icon]]
@@ -1031,6 +1171,7 @@ name = "ban"
 directional = false
 lucide = "ban"
 phosphor = "prohibit"
+material = "block"
 carbon = "misuse"  # near: circle with X, not slash
 tabler = "ban"
 
@@ -1039,6 +1180,7 @@ name = "flag"
 directional = false
 lucide = "flag"
 phosphor = "flag"
+material = "flag"
 carbon = "flag"
 tabler = "flag"
 
@@ -1047,6 +1189,7 @@ name = "refresh"
 directional = false
 lucide = "refresh-cw"
 phosphor = "arrows-clockwise"
+material = "refresh"
 carbon = "renew"
 tabler = "refresh"
 
@@ -1055,6 +1198,7 @@ name = "marquee_ellipse"
 directional = false
 lucide = "circle-dashed"
 phosphor = "circle-dashed"
+material = "lens-blur"
 carbon = "circle-dash"
 tabler = "circle-dashed"
 
@@ -1063,6 +1207,7 @@ name = "target"
 directional = false
 lucide = "circle-dot"
 phosphor = "radio-button"
+material = "radio-button-checked"
 carbon = "radio-button--checked"
 tabler = "circle-dot"
 
@@ -1071,6 +1216,7 @@ name = "clock"
 directional = false
 lucide = "clock"
 phosphor = "clock"
+material = "schedule"
 carbon = "time"
 tabler = "clock"
 
@@ -1079,6 +1225,7 @@ name = "cloud"
 directional = false
 lucide = "cloud"
 phosphor = "cloud"
+material = "cloud"
 carbon = "cloud"
 tabler = "cloud"
 
@@ -1087,6 +1234,7 @@ name = "compass"
 directional = false
 lucide = "compass"
 phosphor = "compass"
+material = "explore"
 carbon = "compass"
 tabler = "compass"
 
@@ -1095,6 +1243,7 @@ name = "contrast"
 directional = false
 lucide = "contrast"
 phosphor = "circle-half"
+material = "contrast"
 carbon = "contrast"
 tabler = "contrast-2"
 
@@ -1103,6 +1252,7 @@ name = "crop"
 directional = false
 lucide = "crop"
 phosphor = "crop"
+material = "crop"
 carbon = "crop"
 tabler = "crop"
 
@@ -1110,11 +1260,13 @@ tabler = "crop"
 name = "crop_overlay_thirds"
 directional = false
 phosphor = "crop-overlay-thirds"  # drawn in Phosphor's style: no match in any set
+material = "grid-3x3"
 
 [[icon]]
 name = "crop_overlay_grid"
 directional = false
 phosphor = "crop-overlay-grid"  # drawn in Phosphor's style: no match in any set
+material = "grid-4x4"
 
 [[icon]]
 name = "crop_overlay_diagonal"
@@ -1141,6 +1293,7 @@ name = "pin"
 directional = false
 lucide = "pin"
 phosphor = "push-pin"
+material = "keep"
 carbon = "pin"
 tabler = "pin"
 
@@ -1149,6 +1302,7 @@ name = "grip"
 directional = false
 lucide = "grip-vertical"
 phosphor = "dots-six-vertical"
+material = "drag-indicator"
 carbon = "draggable"
 tabler = "grip-vertical"
 
@@ -1157,6 +1311,7 @@ name = "diamond"
 directional = false
 lucide = "diamond"
 phosphor = "diamond"
+material = "suite-keyframe-diamond"
 carbon = "diamond--outline"
 tabler = "diamond"
 
@@ -1164,41 +1319,49 @@ tabler = "diamond"
 name = "distribute_bottom"
 directional = false
 phosphor = "distribute-bottom"
+material = "vertical-align-bottom"
 
 [[icon]]
 name = "distribute_hcenter"
 directional = false
 phosphor = "distribute-hcenter"
+material = "align-justify-center"
 
 [[icon]]
 name = "distribute_horizontal"
 directional = false
 phosphor = "distribute-horizontal"
+material = "horizontal-distribute"
 
 [[icon]]
 name = "distribute_left"
 directional = false
 phosphor = "distribute-left"
+material = "align-justify-flex-start"
 
 [[icon]]
 name = "distribute_right"
 directional = false
 phosphor = "distribute-right"
+material = "align-justify-flex-end"
 
 [[icon]]
 name = "distribute_top"
 directional = false
 phosphor = "distribute-top"
+material = "vertical-align-top"
 
 [[icon]]
 name = "distribute_vcenter"
 directional = false
 phosphor = "distribute-vcenter"
+material = "vertical-align-center"
 
 [[icon]]
 name = "distribute_vertical"
 directional = false
 phosphor = "distribute-vertical"
+material = "vertical-distribute"
 
 # The layout panels' spacing glyphs: a frame with the space on one side, and the gap between two items. Each gap
 # name is the axis the gap runs along, as the flip, scale and skew names are, and none of them mirrors under
@@ -1211,6 +1374,7 @@ name = "gap_horizontal"
 directional = false
 lucide = "gap-horizontal"
 phosphor = "gap-horizontal"
+material = "space-bar"
 tabler = "spacing-horizontal"
 
 [[icon]]
@@ -1218,33 +1382,39 @@ name = "gap_vertical"
 directional = false
 lucide = "gap-vertical"
 phosphor = "gap-vertical"
+material = "height"
 tabler = "spacing-vertical"
 
 [[icon]]
 name = "padding_bottom"
 directional = false
 phosphor = "padding-bottom"
+material = "border-bottom"
 
 [[icon]]
 name = "padding_left"
 directional = false
 phosphor = "padding-left"
+material = "border-left"
 
 [[icon]]
 name = "padding_right"
 directional = false
 phosphor = "padding-right"
+material = "border-right"
 
 [[icon]]
 name = "padding_top"
 directional = false
 phosphor = "padding-top"
+material = "border-top"
 
 [[icon]]
 name = "droplet"
 directional = false
 lucide = "droplet"
 phosphor = "drop"
+material = "water-drop"
 carbon = "rain-drop"  # near: drop with inner highlight
 tabler = "droplet"
 
@@ -1253,6 +1423,7 @@ name = "ellipse_dashed"
 directional = false
 lucide = "circle-dashed"  # near: dashed circle, not ellipse
 phosphor = "circle-dashed"  # near: dashed circle, not ellipse
+material = "circle"
 carbon = "circle-dash"  # near: dashed circle, not ellipse
 tabler = "circle-dashed"  # near: dashed circle, not ellipse
 
@@ -1261,6 +1432,7 @@ name = "rect_dashed"
 directional = false
 lucide = "square-dashed"
 phosphor = "selection"
+material = "select"
 carbon = "select--01"  # near: dashed square with crosshair
 tabler = "square-dashed"
 
@@ -1269,6 +1441,7 @@ name = "file"
 directional = false
 lucide = "file"
 phosphor = "file"
+material = "draft"
 carbon = "document"
 tabler = "file"
 
@@ -1277,6 +1450,7 @@ name = "flame"
 directional = false
 lucide = "flame"
 phosphor = "flame"
+material = "local-fire-department"
 carbon = "fire"
 tabler = "flame"
 
@@ -1285,6 +1459,7 @@ name = "folder"
 directional = false
 lucide = "folder"
 phosphor = "folder"
+material = "folder"
 carbon = "folder"
 tabler = "folder"
 
@@ -1293,6 +1468,7 @@ name = "new_folder"
 directional = false
 lucide = "folder"
 phosphor = "folder"
+material = "create-new-folder"
 carbon = "folder"
 tabler = "folder"
 
@@ -1301,6 +1477,7 @@ name = "gauge"
 directional = false
 lucide = "gauge"
 phosphor = "gauge"
+material = "speed"
 carbon = "meter"
 tabler = "gauge"
 
@@ -1309,6 +1486,7 @@ name = "grid_small"
 directional = false
 lucide = "grid-2x2"
 phosphor = "grid-four"
+material = "grid-view"
 carbon = "grid"
 tabler = "layout-grid"
 
@@ -1317,6 +1495,7 @@ name = "grid"
 directional = false
 lucide = "grid-3x3"
 phosphor = "grid-nine"
+material = "apps"
 carbon = "view--matrix"  # near: nine cells inside brackets
 tabler = "grid-3x3"
 
@@ -1325,6 +1504,7 @@ name = "home"
 directional = false
 lucide = "house"
 phosphor = "house"
+material = "home"
 carbon = "home"
 tabler = "home"
 
@@ -1333,6 +1513,7 @@ name = "maximize_2"
 directional = false
 lucide = "maximize-2"
 phosphor = "arrows-out-simple"
+material = "open-in-full"
 carbon = "maximize"
 tabler = "arrows-diagonal"
 
@@ -1340,12 +1521,14 @@ tabler = "arrows-diagonal"
 name = "scaling"
 directional = false
 phosphor = "scaling"
+material = "photo-size-select-large"
 
 [[icon]]
 name = "note"
 directional = false
 lucide = "message-square"
 phosphor = "chat"
+material = "sticky-note-2"
 carbon = "chat"
 tabler = "message"
 
@@ -1354,6 +1537,7 @@ name = "monitor"
 directional = false
 lucide = "monitor"
 phosphor = "monitor"
+material = "desktop-windows"
 carbon = "screen"
 tabler = "device-desktop"
 
@@ -1362,6 +1546,7 @@ name = "moon"
 directional = false
 lucide = "moon"
 phosphor = "moon"
+material = "dark-mode"
 carbon = "moon"
 tabler = "moon"
 
@@ -1370,6 +1555,7 @@ name = "mouse_pointer_2"
 directional = false
 lucide = "mouse-pointer-2"
 phosphor = "cursor"
+material = "arrow-selector-tool"
 carbon = "cursor--2"
 tabler = "pointer"
 
@@ -1378,6 +1564,7 @@ name = "navigation"
 directional = false
 lucide = "navigation"
 phosphor = "navigation-arrow"
+material = "navigation"
 carbon = "location--current"  # near: arrow in a circle
 tabler = "navigation"
 
@@ -1385,12 +1572,14 @@ tabler = "navigation"
 name = "painting_symmetry"
 directional = false
 phosphor = "painting-symmetry"
+material = "flip"
 
 [[icon]]
 name = "palette"
 directional = false
 lucide = "palette"
 phosphor = "palette"
+material = "palette"
 carbon = "color-palette"
 tabler = "palette"
 
@@ -1399,6 +1588,7 @@ name = "panels_top_left"
 directional = false
 lucide = "panels-top-left"
 phosphor = "layout"  # near: generic layout
+material = "dashboard"
 carbon = "template"  # near: generic layout
 tabler = "layout-2"  # near: generic layout
 
@@ -1407,6 +1597,7 @@ name = "pause"
 directional = false
 lucide = "pause"
 phosphor = "pause"
+material = "pause"
 carbon = "pause"
 tabler = "player-pause"
 
@@ -1415,6 +1606,7 @@ name = "pen_tool"
 directional = false
 lucide = "pen-tool"
 phosphor = "pen-nib"
+material = "ink-pen"
 carbon = "pen--fountain"
 tabler = "vector-bezier-2"  # near: bezier curve, no pen nib
 # Lucide, Phosphor, Carbon: the nib. Tabler has no nib; its top left anchor, where the curve starts.
@@ -1425,6 +1617,7 @@ name = "pentagon"
 directional = false
 lucide = "pentagon"
 phosphor = "polygon"
+material = "pentagon"
 carbon = "pentagon--outline"
 tabler = "pentagon"
 
@@ -1433,6 +1626,7 @@ name = "play"
 directional = false
 lucide = "play"
 phosphor = "play"
+material = "play-arrow"
 carbon = "play"
 tabler = "player-play"
 
@@ -1441,6 +1635,7 @@ name = "pointer"
 directional = false
 lucide = "pointer"
 phosphor = "hand-pointing"
+material = "touch-app"
 carbon = "touch--1"
 tabler = "hand-finger"
 
@@ -1449,6 +1644,7 @@ name = "ruler"
 directional = false
 lucide = "ruler"
 phosphor = "ruler"
+material = "straighten"
 carbon = "ruler"
 tabler = "ruler"
 
@@ -1457,6 +1653,7 @@ name = "sampler"
 directional = false
 lucide = "crosshair"
 phosphor = "crosshair"
+material = "point-scan"
 carbon = "target"  # near: rings without ticks
 tabler = "crosshair"
 
@@ -1465,6 +1662,7 @@ name = "scan"
 directional = false
 lucide = "scan"
 phosphor = "scan"
+material = "center-focus-strong"
 carbon = "scan"
 tabler = "scan"
 
@@ -1473,6 +1671,7 @@ name = "scan_line"
 directional = false
 lucide = "scan-line"
 phosphor = "scan"  # near: frame without line
+material = "document-scanner"
 carbon = "scan--alt"  # near: frame without line
 tabler = "line-scan"
 
@@ -1481,6 +1680,7 @@ name = "scissors"
 directional = false
 lucide = "scissors"
 phosphor = "scissors"
+material = "content-cut"
 carbon = "cut"
 tabler = "scissors"
 
@@ -1489,6 +1689,7 @@ name = "slice_knife"
 directional = false
 lucide = "slice"
 phosphor = "knife"  # near: kitchen knife
+material = "content-cut"
 carbon = "cut"  # near: scissors, not blade
 tabler = "slice"
 
@@ -1496,12 +1697,14 @@ tabler = "slice"
 name = "slice_select"
 directional = false
 phosphor = "slice-select"
+material = "select"
 
 [[icon]]
 name = "adjustments"
 directional = false
 lucide = "sliders-horizontal"
 phosphor = "sliders-horizontal"
+material = "tune"
 carbon = "settings--adjust"
 tabler = "adjustments-horizontal"
 
@@ -1510,6 +1713,7 @@ name = "spline"
 directional = false
 lucide = "spline"
 phosphor = "bezier-curve"
+material = "line-curve"
 carbon = "curved-line--solid"  # near: plain curve without nodes
 tabler = "vector-spline"
 
@@ -1518,6 +1722,7 @@ name = "zigzag"
 directional = false
 lucide = "line-squiggle"  # near: rounded waves
 phosphor = "wave-sawtooth"
+material = "airwave"
 tabler = "arrow-zig-zag"  # near: arrow head
 carbon = "activity"  # near: pulse line
 
@@ -1526,6 +1731,7 @@ name = "marquee_rect"
 directional = false
 lucide = "square-dashed"
 phosphor = "selection"
+material = "select"
 carbon = "select--01"  # near: dashed square with crosshair
 tabler = "square-dashed"
 
@@ -1534,6 +1740,7 @@ name = "lasso"
 directional = false
 lucide = "lasso"
 phosphor = "lasso"
+material = "lasso-select"
 carbon = "lasso"
 tabler = "lasso"
 
@@ -1541,40 +1748,47 @@ tabler = "lasso"
 name = "lasso_magnetic"
 directional = false
 phosphor = "lasso-magnetic"
+material = "lasso-select"
 
 [[icon]]
 name = "lasso_select"
 directional = false
 lucide = "lasso-select"
 phosphor = "lasso-select"
+material = "lasso-select"
 
 [[icon]]
 name = "layer_mask"
 directional = false
 phosphor = "layer-mask"
+material = "layers"
 
 [[icon]]
 name = "lollipop"
 directional = false
 lucide = "lollipop"
 phosphor = "lollipop"
+material = "line-start-circle"
 tabler = "lollipop"
 
 [[icon]]
 name = "marquee_column"
 directional = false
 phosphor = "marquee-column"
+material = "view-column"
 
 [[icon]]
 name = "marquee_row"
 directional = false
 phosphor = "marquee-row"
+material = "table-rows"
 
 [[icon]]
 name = "panel_right"
 directional = false
 lucide = "panel-right"
 phosphor = "panel-right"
+material = "right-panel-open"
 carbon = "open-panel--right"
 tabler = "layout-sidebar-right"
 
@@ -1583,6 +1797,7 @@ name = "panel_left"
 directional = false
 lucide = "panel-left"
 phosphor = "panel-left"
+material = "left-panel-open"
 carbon = "open-panel--left"
 tabler = "layout-sidebar"
 
@@ -1590,38 +1805,45 @@ tabler = "layout-sidebar"
 name = "pen_add_anchor"
 directional = false
 phosphor = "pen-add-anchor"
+material = "add-circle"
 
 [[icon]]
 name = "pen_curvature"
 directional = false
 phosphor = "pen-curvature"
+material = "line-curve"
 tip = { phosphor = [3.0, 5.2] }
 
 [[icon]]
 name = "pen_delete_anchor"
 directional = false
 phosphor = "pen-delete-anchor"
+material = "do-not-disturb-on"
 
 [[icon]]
 name = "pen_freeform"
 directional = false
 phosphor = "pen-freeform"
+material = "gesture"
 
 [[icon]]
 name = "quick_selection"
 directional = false
 phosphor = "quick-selection"
+material = "wand-shine"
 
 [[icon]]
 name = "object_select"
 directional = false
 phosphor = "square-dashed-mouse-pointer"
+material = "select-all"
 
 [[icon]]
 name = "new_layer"
 directional = false
 lucide = "square-plus"
 phosphor = "plus-square"
+material = "add-box"
 carbon = "add--alt"  # near: plus in a circle, not square
 tabler = "square-plus"
 
@@ -1630,6 +1852,7 @@ name = "squares_subtract"
 directional = false
 lucide = "squares-intersect"
 phosphor = "intersect-square"
+material = "join-left"
 carbon = "intersect"
 tabler = "layers-intersect"
 
@@ -1638,6 +1861,7 @@ name = "stamp"
 directional = false
 lucide = "stamp"
 phosphor = "stamp"
+material = "approval"
 carbon = "stamp"
 tabler = "rubber-stamp"
 
@@ -1646,6 +1870,7 @@ name = "star"
 directional = false
 lucide = "star"
 phosphor = "star"
+material = "star"
 carbon = "star"
 tabler = "star"
 
@@ -1653,12 +1878,14 @@ tabler = "star"
 name = "star_filled"
 directional = false
 phosphor = "star-filled"
+material = "star"
 
 [[icon]]
 name = "sun"
 directional = false
 lucide = "sun"
 phosphor = "sun"
+material = "light-mode"
 carbon = "sun"
 tabler = "sun"
 
@@ -1667,6 +1894,7 @@ name = "swatch_book"
 directional = false
 lucide = "swatch-book"
 phosphor = "swatches"
+material = "style"
 carbon = "color-palette"  # near: palette, not swatch book
 tabler = "color-swatch"
 
@@ -1684,17 +1912,20 @@ phosphor = "symmetry-dual"
 name = "symmetry_horizontal"
 directional = false
 phosphor = "symmetry-horizontal"
+material = "flip"
 
 [[icon]]
 name = "symmetry_vertical"
 directional = false
 phosphor = "symmetry-vertical"
+material = "flip"
 
 [[icon]]
 name = "toggle_left"
 directional = true
 lucide = "toggle-left"
 phosphor = "toggle-left"
+material = "toggle-off"
 carbon = "toggle-off"
 tabler = "toggle-left"
 
@@ -1703,6 +1934,7 @@ name = "toggle_right"
 directional = true
 lucide = "toggle-right"
 phosphor = "toggle-right"
+material = "toggle-on"
 carbon = "toggle-on"
 tabler = "toggle-right"
 
@@ -1711,6 +1943,7 @@ name = "triangle"
 directional = false
 lucide = "triangle"
 phosphor = "triangle"
+material = "change-history"
 carbon = "triangle--outline"
 tabler = "triangle"
 
@@ -1718,12 +1951,14 @@ tabler = "triangle"
 name = "triangle_right"
 directional = false
 phosphor = "triangle-right"
+material = "play-arrow"
 
 [[icon]]
 name = "wand"
 directional = false
 lucide = "wand"
 phosphor = "magic-wand"  # near: with sparkles
+material = "wand-stars"
 carbon = "magic-wand"  # near: with sparkles
 tabler = "wand"
 
@@ -1732,6 +1967,7 @@ name = "wand_sparkles"
 directional = false
 lucide = "wand-sparkles"
 phosphor = "magic-wand"
+material = "wand-shine"
 carbon = "magic-wand"
 tabler = "wand"  # near: wand without sparkles
 
@@ -1740,6 +1976,7 @@ name = "artboard"
 directional = false
 lucide = "frame"  # near: frame with guide lines, no ticks
 phosphor = "frame-corners"  # near: corner brackets only
+material = "crop-free"
 tabler = "artboard"
 
 [[icon]]
@@ -1747,6 +1984,7 @@ name = "bandage"
 directional = false
 lucide = "bandage"
 phosphor = "bandaids"  # near: two crossed plasters
+material = "healing"
 tabler = "bandage"
 
 [[icon]]
@@ -1754,6 +1992,7 @@ name = "blend"
 directional = false
 lucide = "blend"
 phosphor = "intersect"
+material = "join"
 tabler = "blend-mode"
 
 [[icon]]
@@ -1761,6 +2000,7 @@ name = "smart_filters"  # two overlapping rings, the Smart Filters badge
 directional = false
 lucide = "blend"
 phosphor = "intersect"
+material = "filter"
 tabler = "blend-mode"
 
 [[icon]]
@@ -1768,6 +2008,7 @@ name = "brush_cleaning"
 directional = false
 lucide = "brush-cleaning"
 phosphor = "broom"  # near: broom without brush
+material = "cleaning-services"
 carbon = "clean"  # near: broom without brush
 
 [[icon]]
@@ -1775,12 +2016,14 @@ name = "frame_placeholder"
 directional = false
 lucide = "square-x"  # near: box with small X, not corner to corner
 phosphor = "x-square"  # near: box with small X, not corner to corner
+material = "hide-image"
 tabler = "square-x"  # near: box with small X, not corner to corner
 
 [[icon]]
 name = "gradient"
 directional = false
 phosphor = "gradient-swatch"
+material = "gradient"
 carbon = "gradient"
 
 [[icon]]
@@ -1788,12 +2031,14 @@ name = "paint_bucket"
 directional = false
 lucide = "paint-bucket"
 phosphor = "paint-bucket"
+material = "format-color-fill"
 tabler = "bucket-droplet"
 
 [[icon]]
 name = "perspective_crop"
 directional = false
 phosphor = "perspective"  # near: trapezoid, no crop marks
+material = "crop-free"
 tabler = "perspective"  # near: trapezoid, no crop marks
 
 [[icon]]
@@ -1801,6 +2046,7 @@ name = "orientation_landscape"
 directional = false
 lucide = "rectangle-horizontal"
 phosphor = "rectangle"
+material = "crop-16-9"
 tabler = "rectangle"
 
 [[icon]]
@@ -1808,6 +2054,7 @@ name = "orientation_portrait"
 directional = false
 lucide = "rectangle-vertical"
 phosphor = "rectangle"  # near: rectangle turned 90 degrees
+material = "crop-portrait"
 tabler = "rectangle-vertical"
 
 [[icon]]
@@ -1815,6 +2062,7 @@ name = "slash"
 directional = false
 lucide = "slash"
 phosphor = "line-segment"  # near: adds end nodes
+material = "pen-size-2"
 tabler = "slash"
 
 [[icon]]
@@ -1822,90 +2070,107 @@ name = "sparkles"
 directional = false
 lucide = "sparkles"
 phosphor = "sparkle"
+material = "star-shine"
 tabler = "sparkles"
 
 [[icon]]
 name = "sparkle_filled"
 directional = false
 phosphor = "sparkle-filled"  # drawn: one filled four-point star (a saved preset)
+material = "star-shine"
 
 [[icon]]
 name = "play_filled"
 directional = false
 phosphor = "play-filled"  # drawn: a solid play triangle (a monitor's transport)
+material = "play-arrow"
 
 [[icon]]
 name = "pause_filled"
 directional = false
 phosphor = "pause-filled"  # drawn: two solid bars (a monitor's transport)
+material = "pause"
 
 [[icon]]
 name = "step_back_filled"
 directional = false
 phosphor = "step-back-filled"  # drawn: a bar and a solid triangle pointing back (a monitor's transport)
+material = "skip-previous"
 
 [[icon]]
 name = "step_forward_filled"
 directional = false
 phosphor = "step-forward-filled"  # drawn: a solid triangle and a bar (a monitor's transport)
+material = "skip-next"
 
 [[icon]]
 name = "text_cursor"
 directional = false
 lucide = "text-cursor"
 phosphor = "cursor-text"
+material = "text-select-start"
 tabler = "cursor-text"
 
 [[icon]]
 name = "bandage_sparkle"
 directional = false
 phosphor = "bandage-sparkle"  # drawn in Phosphor's style: no match in any set
+material = "healing"
 
 [[icon]]
 name = "brush_replace"
 directional = false
 phosphor = "brush-replace"  # drawn in Phosphor's style: no match in any set
+material = "format-paint"
 
 [[icon]]
 name = "clip_below"
 directional = false
 phosphor = "clip-below"  # drawn in Phosphor's style: no match in any set
+material = "subdirectory-arrow-right"
 
 [[icon]]
 name = "clip_release"
 directional = false
 phosphor = "clip-release"  # drawn in Phosphor's style: no match in any set
+material = "arrow-outward"
 
 [[icon]]
 name = "convert_point"
 directional = false
 phosphor = "convert-point"  # drawn in Phosphor's style: no match in any set
+material = "polyline"
 
 [[icon]]
 name = "direct_select"
 directional = false
 phosphor = "direct-select"  # drawn in Phosphor's style: no match in any set
+material = "near-me"
 
 [[icon]]
 name = "eraser_background"
 directional = false
 phosphor = "eraser-background"  # drawn in Phosphor's style: no match in any set
+material = "ink-eraser"
 
 [[icon]]
 name = "eraser_magic"
 directional = false
 phosphor = "eraser-magic"  # drawn in Phosphor's style: no match in any set
+material = "ink-eraser"
 
 [[icon]]
 name = "font_similar"
 directional = false
 phosphor = "font-similar"  # drawn in Phosphor's style: no match in any set
+material = "match-case"
 
 [[icon]]
 name = "layout_grid"
 directional = false
 lucide = "layout-grid"
 phosphor = "squares-four"
+material = "grid-view"
 carbon = "grid"  # the 2 by 2 outline: the 3 by 3 apps glyph fills its square at 12 px
 tabler = "layout-grid"
 
@@ -1914,6 +2179,7 @@ name = "list"
 directional = false
 lucide = "list"
 phosphor = "list-bullets"
+material = "list"
 carbon = "list--bulleted"
 tabler = "list"
 
@@ -1922,6 +2188,7 @@ name = "list_numbered"
 directional = false
 lucide = "list-ordered"
 phosphor = "list-numbers"
+material = "format-list-numbered"
 carbon = "list--numbered"
 tabler = "list-numbers"
 
@@ -1929,52 +2196,62 @@ tabler = "list-numbers"
 name = "gradient_linear"
 directional = false
 phosphor = "gradient-linear"  # drawn in Phosphor's style: no match in any set
+material = "gradient"
 
 [[icon]]
 name = "gradient_radial"
 directional = false
 phosphor = "gradient-radial"  # drawn in Phosphor's style: no match in any set
+material = "radio-button-unchecked"
 
 [[icon]]
 name = "gradient_angle"
 directional = false
 phosphor = "gradient-angle"  # drawn in Phosphor's style: no match in any set
+material = "rotate-right"
 
 [[icon]]
 name = "protractor"
 directional = false
 phosphor = "protractor"  # drawn in Phosphor's style: no match in any set
+material = "architecture"
 
 [[icon]]
 name = "gradient_reflected"
 directional = false
 phosphor = "gradient-reflected"  # drawn in Phosphor's style: no match in any set
+material = "compare"
 
 [[icon]]
 name = "gradient_diamond"
 directional = false
 phosphor = "gradient-diamond"  # drawn in Phosphor's style: no match in any set
+material = "suite-keyframe-diamond"
 
 [[icon]]
 name = "fx"
 directional = false
 phosphor = "fx"  # drawn in Phosphor's style: no match in any set
+material = "function"
 
 [[icon]]
 name = "fx_large"
 directional = false
 phosphor = "fx-large"  # drawn in Phosphor's style: `fx` filling the live area at a lighter stroke
+material = "function"
 
 [[icon]]
 name = "fx_boxed"
 directional = false
 phosphor = "fx-box"  # drawn in Phosphor's style: an effect in a list, `fx` in a rounded box
+material = "suite-fx-boxed"
 
 [[icon]]
 name = "rectangle"
 directional = false
 lucide = "rectangle-horizontal"
 phosphor = "rectangle"
+material = "rectangle"
 tabler = "rectangle"
 
 [[icon]]
@@ -1982,6 +2259,7 @@ name = "text_bold"
 directional = false
 lucide = "bold"
 phosphor = "text-b"
+material = "format-bold"
 tabler = "bold"
 
 [[icon]]
@@ -1989,6 +2267,7 @@ name = "text_italic"
 directional = false
 lucide = "italic"
 phosphor = "text-italic"
+material = "format-italic"
 tabler = "italic"
 
 [[icon]]
@@ -1996,6 +2275,7 @@ name = "text_underline"
 directional = false
 lucide = "underline"
 phosphor = "text-underline"
+material = "format-underlined"
 tabler = "underline"
 
 [[icon]]
@@ -2003,6 +2283,7 @@ name = "text_strikethrough"
 directional = false
 lucide = "strikethrough"
 phosphor = "text-strikethrough"
+material = "format-strikethrough"
 tabler = "strikethrough"
 
 [[icon]]
@@ -2010,6 +2291,7 @@ name = "text_superscript"
 directional = false
 lucide = "superscript"
 phosphor = "text-t"  # near: no superscript in Phosphor
+material = "superscript"
 tabler = "superscript"
 
 [[icon]]
@@ -2017,6 +2299,7 @@ name = "text_subscript"
 directional = false
 lucide = "subscript"
 phosphor = "text-t"  # near: no subscript in Phosphor
+material = "subscript"
 tabler = "subscript"
 
 [[icon]]
@@ -2024,6 +2307,7 @@ name = "text_all_caps"
 directional = false
 lucide = "case-upper"
 phosphor = "text-t"  # near: no capitals mark in Phosphor
+material = "uppercase"
 tabler = "letter-case-upper"
 
 [[icon]]
@@ -2031,34 +2315,40 @@ name = "text_small_caps"
 directional = false
 lucide = "case-sensitive"
 phosphor = "text-t"  # near: no capitals mark in Phosphor
+material = "match-case"
 tabler = "letter-case"
 
 [[icon]]
 name = "text_align_top"
 directional = false
 phosphor = "text-align-top"  # drawn in Phosphor's style: no match in any set
+material = "vertical-align-top"
 
 [[icon]]
 name = "text_align_middle"
 directional = false
 phosphor = "text-align-middle"  # drawn in Phosphor's style: no match in any set
+material = "vertical-align-center"
 
 [[icon]]
 name = "text_align_bottom"
 directional = false
 phosphor = "text-align-bottom"  # drawn in Phosphor's style: no match in any set
+material = "vertical-align-bottom"
 
 [[icon]]
 name = "ligature"
 directional = false
 lucide = "ligature"
 phosphor = "text-t"  # near: no ligature in Phosphor
+material = "text-fields"
 
 [[icon]]
 name = "pilcrow"
 directional = false
 lucide = "pilcrow"
 phosphor = "paragraph"
+material = "format-paragraph"
 tabler = "pilcrow"
 
 [[icon]]
@@ -2066,6 +2356,7 @@ name = "pilcrow_left"
 directional = false
 lucide = "pilcrow-left"
 phosphor = "paragraph"  # near: no direction in Phosphor
+material = "format-textdirection-r-to-l"
 tabler = "pilcrow-left"
 
 [[icon]]
@@ -2073,6 +2364,7 @@ name = "pilcrow_right"
 directional = false
 lucide = "pilcrow-right"
 phosphor = "paragraph"  # near: no direction in Phosphor
+material = "format-textdirection-l-to-r"
 tabler = "pilcrow-right"
 
 [[icon]]
@@ -2080,6 +2372,7 @@ name = "calendar"
 directional = false
 lucide = "calendar"
 phosphor = "calendar"
+material = "calendar-today"
 carbon = "calendar"
 tabler = "calendar"
 
@@ -2088,6 +2381,7 @@ name = "funnel"
 directional = false
 lucide = "funnel"
 phosphor = "funnel"
+material = "filter-alt"
 carbon = "filter"
 tabler = "filter"
 
@@ -2096,6 +2390,7 @@ name = "chart_line"
 directional = false
 lucide = "chart-line"
 phosphor = "chart-line"
+material = "show-chart"
 carbon = "chart--line"
 tabler = "chart-line"
 
@@ -2104,6 +2399,7 @@ name = "split"
 directional = false
 lucide = "split"
 phosphor = "arrows-split"
+material = "call-split"
 tabler = "arrows-split"
 
 [[icon]]
@@ -2111,18 +2407,21 @@ name = "split_cross"
 directional = false
 lucide = "grid-2x2"
 phosphor = "squares-four"
+material = "grid-view"
 
 [[icon]]
 name = "split_vertical"
 directional = false
 lucide = "square-split-horizontal"
 phosphor = "square-split-horizontal"
+material = "splitscreen-left"
 
 [[icon]]
 name = "split_horizontal"
 directional = false
 lucide = "square-split-vertical"
 phosphor = "square-split-vertical"
+material = "splitscreen-top"
 
 [[icon]]
 name = "stroke_align_inside"
@@ -2183,22 +2482,26 @@ phosphor = "stroke-join-bevel"
 name = "route_straight"
 directional = false
 phosphor = "route-straight"
+material = "trending-flat"
 
 [[icon]]
 name = "route_elbow"
 directional = false
 phosphor = "route-elbow"
+material = "turn-right"
 
 [[icon]]
 name = "route_curved"
 directional = false
 phosphor = "route-curved"
+material = "u-turn-right"
 
 [[icon]]
 name = "square_plus"
 directional = false
 lucide = "square-plus"
 phosphor = "plus-square"
+material = "add-box"
 carbon = "add--alt"  # near: plus in a circle, not square
 tabler = "square-plus"
 
@@ -2207,6 +2510,7 @@ name = "undo_2"
 directional = true
 lucide = "undo-2"
 phosphor = "arrow-bend-up-left"
+material = "undo"
 carbon = "undo"
 tabler = "arrow-back-up"
 
@@ -2217,6 +2521,7 @@ name = "rotate_ccw"
 directional = false
 lucide = "rotate-ccw"
 phosphor = "arrow-counter-clockwise"
+material = "rotate-left"
 carbon = "rotate--counterclockwise"
 tabler = "rotate"
 
@@ -2226,6 +2531,7 @@ name = "reset"
 directional = false
 lucide = "rotate-ccw"
 phosphor = "arrow-counter-clockwise"
+material = "restart-alt"
 carbon = "rotate--counterclockwise"
 tabler = "rotate"
 
@@ -2234,6 +2540,7 @@ name = "arrow_left_fixed"
 directional = false
 lucide = "arrow-left"
 phosphor = "arrow-left"
+material = "arrow-back"
 carbon = "arrow--left"
 tabler = "arrow-left"
 
@@ -2242,6 +2549,7 @@ name = "arrow_up"
 directional = false
 lucide = "arrow-up"
 phosphor = "arrow-up"
+material = "arrow-upward"
 carbon = "arrow--up"
 tabler = "arrow-up"
 
@@ -2250,6 +2558,7 @@ name = "arrow_down"
 directional = false
 lucide = "arrow-down"
 phosphor = "arrow-down"
+material = "arrow-downward"
 carbon = "arrow--down"
 tabler = "arrow-down"
 
@@ -2258,17 +2567,20 @@ tabler = "arrow-down"
 name = "eye_outline"
 directional = false
 phosphor = "eye-outline"
+material = "visibility"
 
 [[icon]]
 name = "layer_template"
 directional = false
 phosphor = "layer-template"
+material = "layers"
 
 [[icon]]
 name = "track_mute"
 directional = false
 lucide = "volume-off"
 phosphor = "speaker-simple-slash"
+material = "volume-off"
 carbon = "volume--mute"
 tabler = "volume-off"
 
@@ -2277,6 +2589,7 @@ name = "volume"
 directional = false
 lucide = "volume-2"
 phosphor = "speaker-simple-high"
+material = "volume-up"
 carbon = "volume--up"
 tabler = "volume"
 
@@ -2285,6 +2598,7 @@ name = "mic"
 directional = false
 lucide = "mic"
 phosphor = "microphone"
+material = "mic"
 carbon = "microphone"
 tabler = "microphone"
 
@@ -2293,6 +2607,7 @@ name = "mic_off"
 directional = false
 lucide = "mic-off"
 phosphor = "microphone-slash"
+material = "mic-off"
 carbon = "microphone--off"
 tabler = "microphone-off"
 
@@ -2301,6 +2616,7 @@ name = "radio"
 directional = false
 lucide = "radio"
 phosphor = "broadcast"
+material = "sensors"
 tabler = "broadcast"  # near: arcs above the dot only
 
 [[icon]]
@@ -2308,6 +2624,7 @@ name = "solo"
 directional = false
 lucide = "headphones"
 phosphor = "headphones"
+material = "headphones"
 carbon = "headphones"
 tabler = "headphones"
 
@@ -2315,32 +2632,38 @@ tabler = "headphones"
 name = "sync_lock"
 directional = false
 phosphor = "sync-lock"
+material = "sync-lock"
 
 [[icon]]
 name = "track_sync_lock"
 directional = false
 phosphor = "track-sync-lock"  # drawn: a padlock with a check (a video editor's track header sync lock)
+material = "sync-lock"
 
 [[icon]]
 name = "track_lock_open"
 directional = false
 phosphor = "track-lock-open"  # drawn: a padlock whose shackle is lifted clear of its body, open on one side (a video editor's unlocked track)
+material = "lock-open-right"
 
 [[icon]]
 name = "track_mic"
 directional = false
 phosphor = "track-mic"  # drawn: a microphone on a stand, filling the square (a track header's voice-over record)
+material = "mic"
 
 [[icon]]
 name = "track_keyframes"
 directional = false
 phosphor = "track-keyframes"  # drawn: a small solid diamond (a track header's keyframe lane switch)
+material = "line-axis"
 
 [[icon]]
 name = "snap"
 directional = false
 lucide = "magnet"
 phosphor = "magnet"
+material = "attractions"
 tabler = "magnet"
 
 [[icon]]
@@ -2348,6 +2671,7 @@ name = "linked_selection"
 directional = false
 lucide = "link-2"
 phosphor = "link-simple-horizontal"
+material = "link"
 carbon = "link"
 tabler = "link"
 
@@ -2355,27 +2679,32 @@ tabler = "link"
 name = "mark_in"
 directional = false
 phosphor = "mark-in"
+material = "suite-mark-in"
 
 [[icon]]
 name = "mark_out"
 directional = false
 phosphor = "mark-out"
+material = "suite-mark-out"
 
 [[icon]]
 name = "mark_in_brace"
 directional = false
 phosphor = "mark-in-brace"
+material = "suite-mark-in-brace"
 
 [[icon]]
 name = "mark_out_brace"
 directional = false
 phosphor = "mark-out-brace"
+material = "suite-mark-out-brace"
 
 [[icon]]
 name = "step_back"
 directional = false
 lucide = "step-back"
 phosphor = "skip-back"
+material = "skip-previous"
 carbon = "skip--back"
 tabler = "player-skip-back"
 
@@ -2384,6 +2713,7 @@ name = "step_forward"
 directional = false
 lucide = "step-forward"
 phosphor = "skip-forward"
+material = "skip-next"
 carbon = "skip--forward"
 tabler = "player-skip-forward"
 
@@ -2391,46 +2721,55 @@ tabler = "player-skip-forward"
 name = "insert_clip"
 directional = false
 phosphor = "insert-clip"
+material = "suite-insert-clip"
 
 [[icon]]
 name = "overwrite_clip"
 directional = false
 phosphor = "overwrite-clip"
+material = "suite-overwrite-clip"
 
 [[icon]]
 name = "lift_clip"
 directional = false
 phosphor = "lift-clip"
+material = "suite-lift-clip"
 
 [[icon]]
 name = "extract_clip"
 directional = false
 phosphor = "extract-clip"
+material = "suite-extract-clip"
 
 [[icon]]
 name = "insert_clip_box"
 directional = false
 phosphor = "insert-clip-box"
+material = "suite-insert-clip-box"
 
 [[icon]]
 name = "overwrite_clip_box"
 directional = false
 phosphor = "overwrite-clip-box"
+material = "suite-overwrite-clip-box"
 
 [[icon]]
 name = "lift_clip_box"
 directional = false
 phosphor = "lift-clip-box"
+material = "suite-lift-clip-box"
 
 [[icon]]
 name = "extract_clip_box"
 directional = false
 phosphor = "extract-clip-box"
+material = "suite-extract-clip-box"
 
 [[icon]]
 name = "keyframe_linear"
 directional = false
 phosphor = "keyframe-linear"
+material = "suite-keyframe-diamond"
 
 [[icon]]
 name = "keyframe_bezier"
@@ -2441,11 +2780,13 @@ phosphor = "keyframe-bezier"
 name = "keyframe_auto_bezier"
 directional = false
 phosphor = "keyframe-auto-bezier"
+material = "circle"
 
 [[icon]]
 name = "keyframe_hold"
 directional = false
 phosphor = "keyframe-hold"
+material = "square"
 
 [[icon]]
 name = "keyframe_ease_in"
@@ -2462,6 +2803,7 @@ name = "thumbs_up"
 directional = false
 lucide = "thumbs-up"
 phosphor = "thumbs-up"
+material = "thumb-up"
 carbon = "thumbs-up"
 tabler = "thumb-up"
 
@@ -2470,6 +2812,7 @@ name = "thumbs_down"
 directional = false
 lucide = "thumbs-down"
 phosphor = "thumbs-down"
+material = "thumb-down"
 carbon = "thumbs-down"
 tabler = "thumb-down"
 
@@ -2478,6 +2821,7 @@ name = "x_circle"
 directional = false
 lucide = "circle-x"
 phosphor = "x-circle"
+material = "cancel"
 carbon = "close--outline"
 tabler = "circle-x"
 
@@ -2485,6 +2829,7 @@ tabler = "circle-x"
 name = "warning_diamond"
 directional = false
 phosphor = "warning-diamond"
+material = "report"
 carbon = "warning--diamond"
 
 [[icon]]
@@ -2492,6 +2837,7 @@ name = "sort_ascending"
 directional = false
 lucide = "arrow-up-narrow-wide"
 phosphor = "sort-ascending"
+material = "arrow-upward"
 carbon = "sort--ascending"
 tabler = "sort-ascending"
 
@@ -2500,6 +2846,7 @@ name = "sort_descending"
 directional = false
 lucide = "arrow-down-wide-narrow"
 phosphor = "sort-descending"
+material = "arrow-downward"
 carbon = "sort--descending"
 tabler = "sort-descending"
 
@@ -2508,6 +2855,7 @@ name = "globe"
 directional = false
 lucide = "globe"
 phosphor = "globe"
+material = "language"
 carbon = "earth"
 tabler = "world"
 
@@ -2516,6 +2864,7 @@ name = "bookmark"
 directional = false
 lucide = "bookmark"
 phosphor = "bookmark-simple"
+material = "bookmark"
 carbon = "bookmark"
 tabler = "bookmark"
 
@@ -2524,6 +2873,7 @@ name = "mail"
 directional = false
 lucide = "mail"
 phosphor = "envelope-simple"
+material = "mail"
 carbon = "email"
 tabler = "mail"
 
@@ -2531,26 +2881,31 @@ tabler = "mail"
 name = "key_linear"
 directional = false
 phosphor = "key-linear"
+material = "suite-keyframe-diamond-outline"
 
 [[icon]]
 name = "key_linear_filled"
 directional = false
 phosphor = "key-linear-filled"
+material = "suite-keyframe-diamond"
 
 [[icon]]
 name = "key_previous"
 directional = false
 phosphor = "key-previous"
+material = "arrow-left"
 
 [[icon]]
 name = "key_next"
 directional = false
 phosphor = "key-next"
+material = "arrow-right"
 
 [[icon]]
 name = "key_hold"
 directional = false
 phosphor = "key-hold"
+material = "square"
 
 [[icon]]
 name = "key_bezier"
@@ -2561,6 +2916,7 @@ phosphor = "key-bezier"
 name = "key_auto_bezier"
 directional = false
 phosphor = "key-auto-bezier"
+material = "circle"
 
 [[icon]]
 name = "key_continuous_bezier"
@@ -2587,5 +2943,6 @@ name = "keyboard"
 directional = false
 lucide = "keyboard"
 phosphor = "keyboard"
+material = "keyboard"
 carbon = "keyboard"
 tabler = "keyboard"
