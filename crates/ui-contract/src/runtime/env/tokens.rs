@@ -9,8 +9,8 @@ use egui::Context;
 use std::sync::Arc;
 
 /// How many root-token inputs the cache keeps beyond those used in the current frame: the window's, a few themed
-/// regions', and the ones a draft replaced last.
-const KEPT_ROOT_TOKENS: usize = 8;
+/// regions', the ones a draft replaced last, and the sunk sets of a dock's fade (up to one per step of the fade).
+const KEPT_ROOT_TOKENS: usize = 24;
 
 #[derive(Default)]
 pub(crate) struct RootTokenCache {
@@ -52,7 +52,12 @@ pub(super) fn tokens_for(ctx: &Context, inputs: &TokenInputs) -> Arc<UiTokens> {
     if let Some(hit) = hit {
         return hit;
     }
-    let tokens = resolved(inputs);
+    // A sunk set is its unsunk set with the surfaces moved: that one is read from the cache (and kept by this frame's
+    // read), so each step of a fade costs a copy and a hash, not a theme resolve.
+    let tokens = match inputs.sunk {
+        Some(percent) => Arc::new(tokens_for(ctx, &TokenInputs { sunk: None, ..inputs.clone() }).sunk(percent)),
+        None => resolved(inputs),
+    };
     pass_state::with::<RootTokenCache, _>(ctx, |cache| {
         #[cfg(feature = "testing")]
         {
@@ -114,11 +119,7 @@ fn resolve_inputs(inputs: &TokenInputs) -> Arc<UiTokens> {
     };
     let accented = inputs.accent.map(|seeds| theme.with_accents(seeds));
     let tokens = UiTokens::of_theme(accented.as_ref().unwrap_or(theme), appearance, inputs.app.as_ref(), &inputs.sizes);
-    let tokens = if inputs.message { tokens.message_box() } else { tokens };
-    Arc::new(match inputs.sunk {
-        Some(percent) => tokens.sunk(percent),
-        None => tokens,
-    })
+    Arc::new(if inputs.message { tokens.message_box() } else { tokens })
 }
 
 /// What the resolved root tokens depend on. The sizes are compared by identity, as `set_input` does.

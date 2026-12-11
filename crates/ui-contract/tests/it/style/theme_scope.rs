@@ -196,3 +196,24 @@ fn a_theme_scope_resolves_an_unchanged_definition_once_across_frames() {
     frames.idle(4, show_many);
     assert_eq!(root_token_resolves(&frames.ctx), shown, "regions in use keep their resolves");
 }
+
+/// A fade steps a panel's sunk amount through many values: each step is resolved once and the cache keeps all of them,
+/// so a fade back through the same steps resolves nothing.
+#[trial]
+fn sunk_steps_share_the_unsunk_set_and_stay_cached_through_a_fade() {
+    let mut frames = dark_window();
+    let steps: Vec<u8> = (1..=15).map(|step| step * 3).collect();
+    let show = |ui: &mut Ui, percent: u8| {
+        Themed::new(ThemeScope::new().sunk(percent)).id_salt("sunk").show(ui, |_, _| {});
+    };
+    frames.frame(Vec::new(), |ui| show(ui, 0));
+    let rest = root_token_resolves(&frames.ctx);
+    for percent in &steps {
+        frames.frame(Vec::new(), |ui| show(ui, *percent));
+    }
+    assert_eq!(root_token_resolves(&frames.ctx), rest + steps.len(), "each step resolves once");
+    for percent in steps.iter().rev() {
+        frames.frame(Vec::new(), |ui| show(ui, *percent));
+    }
+    assert_eq!(root_token_resolves(&frames.ctx), rest + steps.len(), "a fade back through the same steps resolves nothing");
+}
