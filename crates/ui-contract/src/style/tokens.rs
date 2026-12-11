@@ -85,6 +85,24 @@ impl UiTokens {
         Self::with_icons(Arc::new(tokens), self.contrast, self.density, self.icons)
     }
 
+    /// The set with its panel surfaces sunk `percent` of the way towards its background (`ThemeScope::sunk`): the
+    /// panel, lane, chrome and canvas surfaces, which panels lay their content on. Every other token is this set's.
+    pub(crate) fn sunk(&self, percent: u8) -> Self {
+        let mut tokens = (*self.tokens).clone();
+        let t = f32::from(percent.min(100)) / 100.0;
+        let surface = &mut tokens.color.surface;
+        let toward = surface.background;
+        let mix = |from: craft_theme::Rgba| {
+            let channel = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round().clamp(0.0, 255.0) as u8;
+            craft_theme::Rgba([channel(from.0[0], toward.0[0]), channel(from.0[1], toward.0[1]), channel(from.0[2], toward.0[2]), from.0[3]])
+        };
+        surface.panel = mix(surface.panel);
+        surface.lane = mix(surface.lane);
+        surface.chrome = mix(surface.chrome);
+        surface.canvas = mix(surface.canvas);
+        Self::with_icons(Arc::new(tokens), self.contrast, self.density, self.icons)
+    }
+
     /// The icon set SVG icons are drawn from.
     pub(crate) fn icons(&self) -> IconSet {
         self.icons

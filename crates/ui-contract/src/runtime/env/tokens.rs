@@ -114,7 +114,11 @@ fn resolve_inputs(inputs: &TokenInputs) -> Arc<UiTokens> {
     };
     let accented = inputs.accent.map(|seeds| theme.with_accents(seeds));
     let tokens = UiTokens::of_theme(accented.as_ref().unwrap_or(theme), appearance, inputs.app.as_ref(), &inputs.sizes);
-    Arc::new(if inputs.message { tokens.message_box() } else { tokens })
+    let tokens = if inputs.message { tokens.message_box() } else { tokens };
+    Arc::new(match inputs.sunk {
+        Some(percent) => tokens.sunk(percent),
+        None => tokens,
+    })
 }
 
 /// What the resolved root tokens depend on. The sizes are compared by identity, as `set_input` does.
@@ -133,6 +137,8 @@ pub(crate) struct TokenInputs {
     pub(super) app: Option<AppId>,
     /// The set is a message box's (`ThemeScope::message_box`).
     pub(super) message: bool,
+    /// How far, in percent, the set's panel surfaces sink towards its background (`ThemeScope::sunk`).
+    pub(super) sunk: Option<u8>,
 }
 
 impl TokenInputs {
@@ -149,6 +155,7 @@ impl TokenInputs {
             text_size: root.text_size,
             app,
             message: false,
+            sunk: None,
         }
     }
 
@@ -165,6 +172,7 @@ impl TokenInputs {
             && self.text_size == other.text_size
             && self.app == other.app
             && self.message == other.message
+            && self.sunk == other.sunk
     }
 
     fn same(&self, other: &TokenInputs) -> bool {
@@ -178,6 +186,7 @@ impl TokenInputs {
             && self.text_size == other.text_size
             && self.app == other.app
             && self.message == other.message
+            && self.sunk == other.sunk
     }
 }
 

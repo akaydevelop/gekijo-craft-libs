@@ -141,6 +141,10 @@ pub struct DockConfig {
     /// group that last held key focus), shows a `line.focus` rule across the top of its body, under its tab row and
     /// over the panel's own content.
     pub current_outline: bool,
+    /// How far, in percent, the groups that do not show the current panel sink towards `surface.background`, and
+    /// the current group's header around its shown tab: the panel in use stands lifted, the others recede. `None`
+    /// paints every group alike.
+    pub dim_unfocused: Option<u8>,
     /// Where a panel menu lists the dock's own rows: after the host's rows ([`DockMenuOrder::HostFirst`]), or before
     /// them, closing first ([`DockMenuOrder::DockFirst`]).
     pub menu_order: DockMenuOrder,
@@ -192,6 +196,7 @@ impl Default for DockConfig {
             panel_menu_glyphs: GlyphRole::Control,
             iconic_mode: IconicMode::Flyouts,
             current_outline: false,
+            dim_unfocused: None,
             menu_order: DockMenuOrder::HostFirst,
             rail_active_look: None,
         }
@@ -217,6 +222,13 @@ impl DockConfig {
     #[must_use]
     pub fn current_outline(mut self, on: bool) -> Self {
         self.current_outline = on;
+        self
+    }
+
+    /// Sinks the groups that do not show the current panel by `percent` ([`dim_unfocused`](Self::dim_unfocused)).
+    #[must_use]
+    pub fn dim_unfocused(mut self, percent: Option<u8>) -> Self {
+        self.dim_unfocused = percent.map(|percent| percent.min(100));
         self
     }
 
