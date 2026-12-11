@@ -26,6 +26,7 @@ pub struct ThemeScope {
     contrast: Option<Contrast>,
     density: Option<Size>,
     message: bool,
+    sunk: Option<u8>,
 }
 
 impl ThemeScope {
@@ -72,6 +73,13 @@ impl ThemeScope {
         self
     }
 
+    /// Sinks the panel surfaces (`surface.panel`, `surface.lane`, `surface.chrome` and `surface.canvas`) `percent` of the
+    /// way towards `surface.background`: a docked panel that is not the one in use recedes, its content unchanged.
+    pub fn sunk(mut self, percent: u8) -> Self {
+        self.sunk = Some(percent.min(100));
+        self
+    }
+
     /// Puts the scope's tokens into `scoped`.
     pub(crate) fn apply(&self, ctx: &Context, scoped: &mut Scoped) {
         let mut inputs = (*scoped.token_inputs).clone();
@@ -94,6 +102,9 @@ impl ThemeScope {
         if self.message {
             inputs.message = true;
         }
+        if let Some(percent) = self.sunk {
+            inputs.sunk = Some(percent);
+        }
         let inherited = scoped.inherited_mut();
         inherited.tokens = tokens_for(ctx, &inputs);
         inherited.token_inputs = Arc::new(inputs);
@@ -108,6 +119,7 @@ impl PartialEq for ThemeScope {
             && self.contrast == other.contrast
             && self.density == other.density
             && self.message == other.message
+            && self.sunk == other.sunk
     }
 }
 
@@ -120,6 +132,7 @@ impl std::fmt::Debug for ThemeScope {
             .field("contrast", &self.contrast)
             .field("density", &self.density)
             .field("message", &self.message)
+            .field("sunk", &self.sunk)
             .finish()
     }
 }
@@ -169,6 +182,8 @@ pub struct Overrides {
     pub values: AppValues,
     /// The child `Ui`'s id salt, as `ui.push_id` gives it: the ids of what it shows derive from it.
     pub id_salt: Option<egui::Id>,
+    /// The tokens the scope resolves from: another theme, mode or contrast, or the panel surfaces sunk.
+    pub theme: Option<ThemeScope>,
 }
 
 /// How a scope changes the built-in text: the only override path for words.
@@ -217,6 +232,9 @@ impl Overrides {
             None => {}
         }
         scoped.extend_values(&self.values);
+        if let Some(theme) = self.theme {
+            theme.apply(ctx, scoped);
+        }
     }
 }
 

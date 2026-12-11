@@ -189,6 +189,10 @@ pub enum HeaderPlace {
         /// When `share` holds the items.
         when: HeaderShare,
     },
+    /// In place of the shown panel's own tab, before the group's other tabs: the items stand for the panel while it is
+    /// the one its group shows (a Timeline whose open sequences are its tabs), and the panel's tab shows again while
+    /// another panel of the group is shown.
+    Replaces,
 }
 
 /// When an end-placed header's items are held to their share of the line.
@@ -259,4 +263,24 @@ pub fn open_requests<P: Clone + Send + Sync + 'static>(ctx: &Context) {
 #[doc(hidden)]
 pub fn close_requests<P: Clone + Send + Sync + 'static>(ctx: &Context) -> Vec<Action<P>> {
     memory::with_session(ctx, running_id(), |running: &mut Running<P>| running.pop().unwrap_or_default())
+}
+
+/// The key under which a host's header items name the tab that stands for the shown panel ([`lift_tab`]).
+fn lifted_key() -> egui::Id {
+    memory::unique("dock lifted tab")
+}
+
+/// Names `rect` as the tab that stands for the shown panel, from the host's `group_header` while its items replace that
+/// panel's tab ([`HeaderPlace::Replaces`]): with `DockConfig::dim_unfocused` the group lifts it out of its sunk header.
+pub fn lift_tab(ctx: &egui::Context, rect: egui::Rect) {
+    ctx.data_mut(|data| data.insert_temp(lifted_key(), rect));
+}
+
+/// Takes the tab a host's header items named with [`lift_tab`] while they ran.
+pub(crate) fn take_lifted_tab(ctx: &egui::Context) -> Option<egui::Rect> {
+    ctx.data_mut(|data| {
+        let lifted = data.get_temp::<egui::Rect>(lifted_key());
+        data.remove::<egui::Rect>(lifted_key());
+        lifted
+    })
 }

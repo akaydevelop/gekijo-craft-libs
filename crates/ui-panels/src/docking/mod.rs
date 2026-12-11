@@ -5,6 +5,7 @@
 //! tab carries a `PanelDrag`; `SplitArea` is the drop target that says which group and side it lands on.
 
 mod config;
+mod dim;
 pub mod divider;
 mod drop;
 mod event;
@@ -32,6 +33,7 @@ pub mod cross_window;
 pub mod native;
 
 pub use config::{DockConfig, DockMenuOrder, DockSides};
+pub use dim::{dim_amount, dim_id, dim_of, store_dims};
 #[doc(hidden)]
 pub use drop::{Arrangement, end_replaced_drags};
 pub use drop::{DockDrag, DockDropTarget, DockDropped, DragUnit, float_drop, resolve_drop, start_group_drag, start_icon_drag};
@@ -39,7 +41,7 @@ pub use event::{DockEvent, FloatSpace, HidePanels};
 pub use group::{DockGripMarks, DockGroup, DockGroupOutput, DockGroupStyle, GroupGrip, GroupGripOutput, GroupGripStyle, HeaderHook, MenuRows};
 
 pub use floating::{FloatingGroup, FloatingGroupLook, FloatingGroupOutput, FloatingGroupStyle, WindowColumn};
-pub use panels::{DockPanels, HeaderPlace, HeaderShare, PanelSpecs, SpecSource, open_panel_menu, request_actions};
+pub use panels::{DockPanels, HeaderPlace, HeaderShare, PanelSpecs, SpecSource, lift_tab, open_panel_menu, request_actions};
 #[doc(hidden)]
 pub use panels::{close_requests, open_requests};
 pub use placed::{Placing, placed_rect, with_area_rules};

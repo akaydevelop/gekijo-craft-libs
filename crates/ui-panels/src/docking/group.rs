@@ -442,6 +442,12 @@ pub struct DockGroup<'a, P: Clone + Hash + Send + Sync + 'static> {
     /// The group is the dock's current one (`DockConfig::current_outline`): its body shows the current outline.
     #[prop(flag)]
     current: bool,
+    /// How far, in percent, the dock's groups away from its current panel sink towards `surface.background`, and how far
+    /// this group is sunk now ([`dim_amount`](super::dim_amount), the whole group sunk by [`sunk`](Self::sunk)): its
+    /// header keeps the full sink around its shown tab, which follows the group's own, so the current group's header
+    /// stays dark around the lifted tab while its body fades up and a group that loses the focus sinks tab and body to it.
+    #[prop(optional)]
+    dim: Option<(u8, u8)>,
     /// The shown panel's body is the app's own egui code (`PanelSpec::host_body`): a press on the body is the app's,
     /// and its widgets take egui focus themselves, so the press does not focus the group's tabs.
     #[prop(flag)]
@@ -520,6 +526,7 @@ impl<'a, P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> DockGroup<
             zones: ZoneRule::Fraction,
             in_window: false,
             current: false,
+            dim: None,
             host_body: false,
             menu: None,
             panel_menu_shown: true,
@@ -601,12 +608,24 @@ impl<'a, P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> DockGroup<
         if self.shows_menu_button() { cx.tokens.space.gap.item + cx.face(self.menu_face(cx.words::<DockWords>().panel_menu.clone())).x } else { 0.0 }
     }
 
+    /// Resolves the group, its header and its body on panel surfaces sunk `percent` of the way towards the background:
+    /// a group away from the dock's current panel (`DockConfig::dim_unfocused`).
+    pub fn sunk(mut self, percent: u8) -> Self {
+        self.props = self.props.theme(crate::runtime::env::ThemeScope::new().sunk(percent));
+        self
+    }
+
+    /// The shown panel, while the host's items stand for its tab ([`HeaderPlace::Replaces`]).
+    fn replaced(&self) -> Option<PanelKey> {
+        (matches!(self.place, HeaderPlace::Replaces) && !self.titled && self.extra.is_some()).then_some(self.active)
+    }
+
     /// The least room the strip takes to show the shown tab's first letters: the tab as the strip builds it (icon,
     /// count, mark and close button) with only those letters of its title, and beside other tabs the overflow
     /// button, which is as wide as the tab is high.
     fn shown_tab_least(&self, cx: &MeasureCx<'_, Self>) -> f32 {
         let panels = self.panels.as_slice();
-        let tabs = strip_tabs(panels, self.closable);
+        let tabs = strip_tabs(panels, self.closable, self.replaced());
         let shown = shown_tab(panels, self.active);
         let Some(tab) = tabs.iter().find(|tab| tab.key == shown) else { return 0.0 };
         let letters: String = tab.title.as_str().chars().take(SHOWN_TAB_LETTERS).collect();
@@ -894,6 +913,9 @@ impl<P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> Container for 
             let keys = self.panels.as_slice().iter().map(|panel| panel.key).collect();
             DockTargets::<P>::register_group(ui.ctx(), dock, self.id, ui.layer_id(), self.rect, active.clone(), keys);
         }
+        let replaced = self.replaced();
+        // The sunk header's veil goes under the tabs, set once the shown tab's place is known.
+        let veil = self.dim.filter(|(percent, amount)| amount < percent).map(|dim| (dim, ui.painter().add(egui::Shape::Noop)));
         let mut extra = self.extra.take();
         let env = crate::runtime::env::Env::of(ui);
         let rtl = env.direction.is_rtl();
@@ -953,7 +975,7 @@ impl<P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> Container for 
                     // items. The room, not the width the row reports, is handed forward: a sizing run's row reports
                     // none, and handing that forward made every real run's width a change, a discard pass each frame.
                     (Some(hook), Some((share, when))) => {
-                        let listed = strip_tabs(self.panels.as_slice(), self.closable);
+                        let listed = strip_tabs(self.panels.as_slice(), self.closable, None);
                         let tabs_ideal = panel_strip(Label::default(), self.tab_look)
                             .ideal_width(ui, listed.iter().map(|tab| strip_tab(&tab.key, Some(tab), &marks, &keys, &env)));
                         let line_width = line_rect.width();
@@ -986,6 +1008,7 @@ impl<P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> Container for 
                 let row = TabRow {
                     anchor: self.anchor.clone(),
                     panels: self.panels.clone(),
+                    hidden: replaced,
                     marks,
                     keys,
                     active: self.active,
@@ -1020,6 +1043,30 @@ impl<P: Clone + Hash + Send + Sync + PartialEq + Debug + 'static> Container for 
         if let Some((strip, tabs, overflow)) = &strip {
             self.reported.tabs = tabs.iter().map(|(key, rect)| (*key, *rect, crate::contract::item_node_in(ui.ctx(), *strip, key))).collect();
             self.reported.overflow = *overflow;
+        }
+        // The host's items named the tab standing for the shown panel while they ran ([`super::lift_tab`]).
+        let host_lifted = super::panels::take_lifted_tab(ui.ctx());
+        if let Some(((percent, amount), index)) = veil {
+            let header = Rect::from_min_size(self.rect.min, egui::vec2(self.rect.width(), line));
+            let shown = shown_tab(self.panels.as_slice(), self.active);
+            let lifted = host_lifted
+                .or_else(|| strip.as_ref().and_then(|(_, tabs, _)| tabs.iter().find(|(key, _)| *key == shown).map(|(_, rect)| *rect)))
+                .map(|tab| tab.intersect(header))
+                .filter(|tab| tab.is_positive());
+            // The group is sunk `amount` already (its header included): the veil adds what the header lacks of `percent`.
+            let (full, sunk) = (f32::from(percent) / 100.0, f32::from(amount) / 100.0);
+            let color = crate::style::rgba_color(env.tokens.color.surface.background).gamma_multiply(1.0 - (1.0 - full) / (1.0 - sunk));
+            let rects = match lifted {
+                // Around the shown tab: the band over it and the header on either side, so the tab keeps the panel's surface.
+                Some(tab) => vec![
+                    Rect::from_min_max(header.min, Pos2::new(header.right(), tab.top())),
+                    Rect::from_min_max(Pos2::new(header.left(), tab.top()), Pos2::new(tab.left(), header.bottom())),
+                    Rect::from_min_max(Pos2::new(tab.right(), tab.top()), header.max),
+                ],
+                None => vec![header],
+            };
+            let shapes = rects.into_iter().filter(|rect| rect.is_positive()).map(|rect| egui::Shape::rect_filled(rect, 0.0, color)).collect();
+            ui.painter().set(index, egui::Shape::Vec(shapes));
         }
         let size = self.size;
         let (titles, reported) = (&self.panels, &mut self.reported);
@@ -1098,6 +1145,8 @@ struct TabRow<'a, P> {
     #[memo_props(hash = "panel keys and key texts are plain values")]
     keys: Vec<(PanelKey, Arc<str>)>,
     active: PanelKey,
+    /// The panel whose tab the host's items stand for ([`HeaderPlace::Replaces`]): the strip leaves it out.
+    hidden: Option<PanelKey>,
     closable: bool,
     wheel_selects: bool,
     look: PanelTabLook,
@@ -1130,8 +1179,9 @@ struct StripTab<'t> {
     document: bool,
 }
 
-/// The tabs of a group's strip: the panels' tabs, then every panel's documents in panel order.
-fn strip_tabs(panels: &[PanelTitle], closable: bool) -> Vec<StripTab<'_>> {
+/// The tabs of a group's strip: the panels' tabs, then every panel's documents in panel order; the tab of `hidden`,
+/// which the host's items stand for, is left out.
+fn strip_tabs(panels: &[PanelTitle], closable: bool, hidden: Option<PanelKey>) -> Vec<StripTab<'_>> {
     let documents = panels.iter().flat_map(|panel| {
         panel.documents.iter().map(move |document| StripTab {
             key: panel.document_key(document.id),
@@ -1144,6 +1194,7 @@ fn strip_tabs(panels: &[PanelTitle], closable: bool) -> Vec<StripTab<'_>> {
     });
     panels
         .iter()
+        .filter(|panel| Some(panel.key) != hidden)
         .map(|panel| StripTab {
             key: panel.key,
             title: &panel.title,
@@ -1216,7 +1267,7 @@ fn tab_row<P: Clone + PartialEq + Debug + Hash + Send + Sync + 'static>(row: &mu
     let (panels, active, closable) = (row.panels.as_slice(), row.active, row.closable);
     let from = PanelKey::of(&row.anchor);
     let drags = crate::runtime::drag::started(ui.ctx());
-    let tabs = strip_tabs(panels, closable);
+    let tabs = strip_tabs(panels, closable, row.hidden);
     let source = keyed(&tabs, |tab: &StripTab<'_>| tab.key).with_text(|tab| Cow::Borrowed(tab.title.as_str()));
     let tabs = &tabs;
     let documents: Vec<PanelKey> = tabs.iter().filter(|tab| tab.document).map(|tab| tab.key).collect();

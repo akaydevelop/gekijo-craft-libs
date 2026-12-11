@@ -11,7 +11,9 @@ use crate::contract::{
 use crate::docking::SplitFramesCx as _;
 use crate::docking::stack::{StackSection, StackSections, section_heights};
 use crate::docking::tree::FrameRules;
-use crate::docking::{Arrangement, CardInset, close_requests, cross_window, end_replaced_drags, float_drop, native, open_requests};
+use crate::docking::{
+    Arrangement, CardInset, close_requests, cross_window, dim_amount, end_replaced_drags, float_drop, native, open_requests, store_dims,
+};
 use crate::docking::{
     ColumnArrow, ColumnBar, DividerKind, DockColumn, DockCommandNames, DockCommandWords, DockCommands, DockConfig, DockDropTarget, DockDropped,
     DockEvent, DockGroup, DockPanels, DockRoot, DockScene, DockSizes, DockSource, DockSpot, DockTargets, DockTo, DockWords, DragUnit, FloatSpace,
@@ -552,6 +554,10 @@ struct Scene<'s, P> {
     raise: Option<&'s P>,
     /// The panel whose group is the current one: `DockArea::current_panel`, else the group that last held key focus.
     current_panel: Option<&'s P>,
+    /// How far each panel's group is sunk in this pass (`DockConfig::dim_unfocused`, [`dim_amount`]); empty without it.
+    dim: HashMap<PanelKey, u8>,
+    /// The amounts in `dim` as one value, for the memo keys: a fade replays no stale pass.
+    dim_key: u64,
     /// The panel whose frame is maximized (`DockArea::maximized`).
     maximized: Option<&'s P>,
     rtl: bool,
@@ -562,6 +568,35 @@ struct Scene<'s, P> {
     host_style: &'s HostStyle,
     /// [`AreaMemory::column_runs`] as the pass began.
     column_runs: u64,
+}
+
+/// The panels of the group that holds `panel`, itself included: a docked or floating group's tabs, a tab node's panels;
+/// an accordion section stands alone. Empty where `layout` does not hold `panel`.
+fn group_mates<'l, P: PartialEq>(layout: &'l Layout<P>, panel: &P) -> Vec<&'l P> {
+    let columns = layout.floating.iter().map(|window| &window.column);
+    let mut visit: Vec<&Node<P>> = layout.root.iter().collect();
+    let mut found = Vec::new();
+    while let Some(node) = visit.pop() {
+        match node {
+            Node::Split { first, second, .. } => visit.extend([first.as_ref(), second.as_ref()]),
+            Node::Tabs { panels, .. } if panels.contains(panel) => found.extend(panels),
+            Node::Stack { entries, .. } if entries.iter().any(|entry| entry.panel == *panel) => {
+                found.extend(entries.iter().map(|entry| &entry.panel).filter(|held| *held == panel))
+            }
+            Node::Dock { columns, .. } => {
+                found.extend(
+                    columns
+                        .iter()
+                        .flat_map(|column| column.groups.iter())
+                        .filter(|group| group.panels.contains(panel))
+                        .flat_map(|group| &group.panels),
+                );
+            }
+            _ => {}
+        }
+    }
+    found.extend(columns.flat_map(|column| column.groups.iter()).filter(|group| group.panels.contains(panel)).flat_map(|group| &group.panels));
+    found
 }
 
 /// The spec of `panel` in `specs`, or `unnamed`.
@@ -1240,6 +1275,21 @@ fn show_area<P: Clone + Eq + Hash + Debug + Send + Sync + 'static>(
     let bounds = inset_top(shell.as_ref().map_or(body.rect, ShellCx::float_bounds), top_inset);
     let space = float_space(ctx, bounds, &sizes, config, specs);
     let last_focused = memory.focused.clone();
+    let current_panel = current_panel.or(last_focused.as_ref());
+    // A group is sunk unless it holds the current panel: a tab picked inside the current group is already lifted.
+    let lifted = current_panel.map(|current| group_mates(layout, current)).unwrap_or_default();
+    let dim: HashMap<PanelKey, u8> = match config.dim_unfocused {
+        Some(percent) => keys.iter().map(|(key, panel)| (*key, dim_amount(ctx, *key, !lifted.contains(&panel), percent))).collect(),
+        None => HashMap::new(),
+    };
+    store_dims(ctx, dim.clone());
+    // Summed, not folded in order: the map's order is not the key's business.
+    let dim_key = dim.iter().fold(0u64, |sum, (key, amount)| {
+        sum.wrapping_add(std::hash::BuildHasher::hash_one(
+            &std::hash::BuildHasherDefault::<std::collections::hash_map::DefaultHasher>::default(),
+            (key, amount),
+        ))
+    });
     let scene = Scene {
         dock: id,
         view: MemoKey::of(&prune),
@@ -1257,7 +1307,9 @@ fn show_area<P: Clone + Eq + Hash + Debug + Send + Sync + 'static>(
         continue_move,
         focus,
         raise,
-        current_panel: current_panel.or(last_focused.as_ref()),
+        current_panel,
+        dim,
+        dim_key,
         maximized,
         rtl,
         floated: current.floated(),
@@ -1856,6 +1908,14 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Pass<'_, P> {
             if scene.config.current_outline && scene.current_panel == Some(&members[at]) {
                 group = group.current();
             }
+            if let Some(percent) = scene.config.dim_unfocused {
+                // The group's amount fades with the focus; a host painting on the panel reads the same one.
+                let amount = scene.dim.get(&PanelKey::of(&members[at])).copied().unwrap_or(0);
+                group = group.dim(Some((percent, amount)));
+                if amount > 0 {
+                    group = group.sunk(amount);
+                }
+            }
             if let Some(key) = panel_key {
                 group = group.automation_key(key);
             }
@@ -2301,7 +2361,8 @@ impl<P: Clone + Eq + Hash + Debug + Send + Sync + 'static> Pass<'_, P> {
         scene.auto_collapse.key(&mut key);
         key.feed_hash(scene.config);
         scene.focus.map(PanelKey::of).key(&mut key);
-        scene.current_panel.filter(|_| scene.config.current_outline).map(PanelKey::of).key(&mut key);
+        scene.current_panel.filter(|_| scene.config.current_outline || scene.config.dim_unfocused.is_some()).map(PanelKey::of).key(&mut key);
+        key.feed_hash(&scene.dim_key);
         scene.rail_footer.map(PanelKey::of).key(&mut key);
         open.map(PanelKey::of).key(&mut key);
         key
