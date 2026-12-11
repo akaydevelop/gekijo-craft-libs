@@ -81,6 +81,7 @@ licence = "Apache-2.0"
 kind = "fill"
 drawing_stroke_width = 80.0
 stroke_drawings = [
+    "suite-artboard", "suite-brush-replace", "suite-lasso", "suite-lasso-magnetic", "suite-lasso-select", "suite-magnet", "suite-pen-add-anchor", "suite-pen-delete-anchor", "suite-pen-nib", "suite-slice-select", "suite-sparkle", "suite-type-mask-vertical",
     "suite-extract-clip", "suite-extract-clip-box", "suite-fx-boxed", "suite-fx-off", "suite-go-to-in", "suite-go-to-out", "suite-insert-clip", "suite-insert-clip-box", "suite-keyframe-diamond", "suite-keyframe-diamond-outline", "suite-lift-clip", "suite-lift-clip-box", "suite-mark-in", "suite-mark-in-brace", "suite-mark-out", "suite-mark-out-brace", "suite-next-edit", "suite-overwrite-clip", "suite-overwrite-clip-box", "suite-play-in-to-out", "suite-previous-edit", "suite-rolling-edit", "suite-slide", "suite-slip",
 ]
 
@@ -746,7 +747,7 @@ material = "format-shapes"
 name = "type_mask_vertical"
 directional = false
 phosphor = "type-mask-vertical"
-material = "text-rotate-vertical"
+material = "suite-type-mask-vertical"
 
 [[icon]]
 name = "square"
@@ -1495,7 +1496,7 @@ name = "grid"
 directional = false
 lucide = "grid-3x3"
 phosphor = "grid-nine"
-material = "apps"
+material = "grid-on-outline"
 carbon = "view--matrix"  # near: nine cells inside brackets
 tabler = "grid-3x3"
 
@@ -1606,7 +1607,7 @@ name = "pen_tool"
 directional = false
 lucide = "pen-tool"
 phosphor = "pen-nib"
-material = "ink-pen"
+material = "suite-pen-nib"
 carbon = "pen--fountain"
 tabler = "vector-bezier-2"  # near: bezier curve, no pen nib
 # Lucide, Phosphor, Carbon: the nib. Tabler has no nib; its top left anchor, where the curve starts.
@@ -1653,7 +1654,7 @@ name = "sampler"
 directional = false
 lucide = "crosshair"
 phosphor = "crosshair"
-material = "point-scan"
+material = "my-location"
 carbon = "target"  # near: rings without ticks
 tabler = "crosshair"
 
@@ -1697,7 +1698,7 @@ tabler = "slice"
 name = "slice_select"
 directional = false
 phosphor = "slice-select"
-material = "select"
+material = "suite-slice-select"
 
 [[icon]]
 name = "adjustments"
@@ -1740,7 +1741,7 @@ name = "lasso"
 directional = false
 lucide = "lasso"
 phosphor = "lasso"
-material = "lasso-select"
+material = "suite-lasso"
 carbon = "lasso"
 tabler = "lasso"
 
@@ -1748,14 +1749,14 @@ tabler = "lasso"
 name = "lasso_magnetic"
 directional = false
 phosphor = "lasso-magnetic"
-material = "lasso-select"
+material = "suite-lasso-magnetic"
 
 [[icon]]
 name = "lasso_select"
 directional = false
 lucide = "lasso-select"
 phosphor = "lasso-select"
-material = "lasso-select"
+material = "suite-lasso-select"
 
 [[icon]]
 name = "layer_mask"
@@ -1805,7 +1806,7 @@ tabler = "layout-sidebar"
 name = "pen_add_anchor"
 directional = false
 phosphor = "pen-add-anchor"
-material = "add-circle"
+material = "suite-pen-add-anchor"
 
 [[icon]]
 name = "pen_curvature"
@@ -1818,7 +1819,7 @@ tip = { phosphor = [3.0, 5.2] }
 name = "pen_delete_anchor"
 directional = false
 phosphor = "pen-delete-anchor"
-material = "do-not-disturb-on"
+material = "suite-pen-delete-anchor"
 
 [[icon]]
 name = "pen_freeform"
@@ -1870,7 +1871,7 @@ name = "star"
 directional = false
 lucide = "star"
 phosphor = "star"
-material = "star"
+material = "star-outline"
 carbon = "star"
 tabler = "star"
 
@@ -1976,7 +1977,7 @@ name = "artboard"
 directional = false
 lucide = "frame"  # near: frame with guide lines, no ticks
 phosphor = "frame-corners"  # near: corner brackets only
-material = "crop-free"
+material = "suite-artboard"
 tabler = "artboard"
 
 [[icon]]
@@ -2070,14 +2071,14 @@ name = "sparkles"
 directional = false
 lucide = "sparkles"
 phosphor = "sparkle"
-material = "star-shine"
+material = "suite-sparkle"
 tabler = "sparkles"
 
 [[icon]]
 name = "sparkle_filled"
 directional = false
 phosphor = "sparkle-filled"  # drawn: one filled four-point star (a saved preset)
-material = "star-shine"
+material = "suite-sparkle-filled"
 
 [[icon]]
 name = "play_filled"
@@ -2121,7 +2122,7 @@ material = "healing"
 name = "brush_replace"
 directional = false
 phosphor = "brush-replace"  # drawn in Phosphor's style: no match in any set
-material = "format-paint"
+material = "suite-brush-replace"
 
 [[icon]]
 name = "clip_below"
@@ -2663,7 +2664,7 @@ name = "snap"
 directional = false
 lucide = "magnet"
 phosphor = "magnet"
-material = "attractions"
+material = "suite-magnet"
 tabler = "magnet"
 
 [[icon]]
