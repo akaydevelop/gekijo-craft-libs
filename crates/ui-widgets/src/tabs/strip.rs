@@ -243,6 +243,8 @@ impl<K> Default for LastShown<K> {
 #[derive(Clone, Debug)]
 struct Fitting {
     first: Option<usize>,
+    /// The shown tab goes to the middle of the tabs shown when they overflow (`TabStrip::center_shown`).
+    center: bool,
     selected: usize,
     mode: FitMode,
     align: TabAlign,
@@ -393,6 +395,29 @@ impl StripLayout {
             let visible = mode.fit(&padded[start..], 0, &[], room, minimum + tab_gap, 0.0);
             fit.shown = visible.shown.into_iter().map(|(index, width)| (start + index, width)).collect();
             fit.overflow = (0..start).chain(visible.overflow.into_iter().map(|index| start + index)).collect();
+        }
+        // The shown tab in the middle: of the windows of tabs that show it, the one with as many tabs before it as after.
+        if fitting.center && fitting.first.is_none() && !fit.overflow.is_empty() && ghosts.is_empty() && selected < padded.len() {
+            let room = available - fit.overflow_width;
+            let floor = minimum + tab_gap;
+            let mut best: Option<(usize, usize, craft_behavior::fit::TabFit)> = None;
+            for start in 0..=selected {
+                let at = selected - start;
+                let visible = mode.fit(&padded[start..], at, &[], room, floor, 0.0);
+                if !visible.shown.iter().any(|(index, _)| *index == at) {
+                    continue;
+                }
+                let before = visible.shown.iter().filter(|(index, _)| *index < at).count();
+                let after = visible.shown.iter().filter(|(index, _)| *index > at).count();
+                let off = before.abs_diff(after);
+                if best.as_ref().is_none_or(|(least, _, _)| off < *least) {
+                    best = Some((off, start, visible));
+                }
+            }
+            if let Some((_, start, visible)) = best {
+                fit.shown = visible.shown.into_iter().map(|(index, width)| (start + index, width)).collect();
+                fit.overflow = (0..start).chain(visible.overflow.into_iter().map(|index| start + index)).collect();
+            }
         }
         *shown = vec![false; count];
         *left = vec![*width; count];
@@ -621,6 +646,15 @@ pub struct TabStrip<'a, K: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + '
     /// The look of a panel strip's tabs ([`TabKind::Panel`]).
     #[prop]
     panel_look: super::PanelTabLook,
+    /// How many of each title's first letters a shrunk tab still shows, over the kind's and look's own count.
+    #[prop]
+    least_letters: Option<usize>,
+    /// Whether the shown tab keeps its whole title while the others shrink, over the kind's and look's own rule.
+    #[prop]
+    keep_shown: Option<bool>,
+    /// Where the tabs overflow, the shown tab sits in the middle of the ones shown, the others split before and after it.
+    #[prop(flag)]
+    center_shown: bool,
     /// The room after each label in a strip of text tabs ([`TabKind::Text`]).
     #[prop]
     spacing: super::TabSpacing,
@@ -713,6 +747,9 @@ impl<'a, K: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> TabStri
             kind: TabKind::Document,
             large: false,
             panel_look: super::PanelTabLook::Plain,
+            least_letters: None,
+            keep_shown: None,
+            center_shown: false,
             spacing: super::TabSpacing::Standard,
             width: super::TabWidth::Natural,
             align: TabAlign::Start,
@@ -1298,10 +1335,15 @@ impl<K: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Collection 
             .map(|id| crate::runtime::memory::with_session(cx.frame_ctx(), id, |kept: &mut Browsed<K>| kept.clone()))
             .filter(|(shown, _, _)| shown == &self.shown)
             .and_then(|(_, first, _)| first);
+        let mode = match self.kind.fit_mode_for(look, self.panel_look) {
+            FitMode::Shrink { keep_selected } => FitMode::Shrink { keep_selected: self.keep_shown.unwrap_or(keep_selected) },
+            mode => mode,
+        };
         let fitting = Fitting {
             first,
+            center: self.center_shown,
             selected,
-            mode: self.kind.fit_mode_for(look, self.panel_look),
+            mode,
             align: self.align,
             kept,
             ends,
@@ -1330,6 +1372,10 @@ impl<K: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Collection 
     /// Every tab takes the strip's kind, panel look and size.
     fn dress<'r>(&self, tab: Self::Item<'r>, _: &RowState) -> Self::Item<'r> {
         let tab = tab.kind(self.kind).panel_look(self.panel_look).spacing(self.spacing).width(self.width);
+        let tab = match self.least_letters {
+            Some(letters) => tab.least_letters(letters),
+            None => tab,
+        };
         if self.large { tab.large() } else { tab }
     }
 

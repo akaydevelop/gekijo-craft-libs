@@ -275,6 +275,10 @@ pub struct Tab<'a> {
     #[style_key]
     #[prop]
     panel_look: PanelTabLook,
+    /// How many of the title's first letters the tab shows at its least, over its kind's and look's own count.
+    #[style_key]
+    #[prop]
+    least_letters: Option<usize>,
     /// The room after the label, in a strip of text tabs.
     #[style_key]
     #[prop]
@@ -329,6 +333,7 @@ impl<'a> Tab<'a> {
             text_role: None,
             large: false,
             panel_look: PanelTabLook::Plain,
+            least_letters: None,
             spacing: super::TabSpacing::Standard,
             width: super::TabWidth::Natural,
             detail: None,
@@ -613,7 +618,7 @@ impl Component for Tab<'_> {
             sizes,
             shrinking,
             clips: key.kind == TabKind::Panel && key.panel_look.clips_label(),
-            least_letters: if key.kind == TabKind::Panel { key.panel_look.least_letters() } else { MIN_LETTERS },
+            least_letters: key.least_letters.unwrap_or(if key.kind == TabKind::Panel { key.panel_look.least_letters() } else { MIN_LETTERS }),
             strong,
             marker: marker.side,
             marker_color: marker.color,

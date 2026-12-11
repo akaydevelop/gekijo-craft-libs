@@ -5,7 +5,7 @@
 #[cfg(feature = "suite")]
 pub(crate) mod stories;
 
-use super::{Tab, TabAlign, TabStrip};
+use super::{PanelTabLook, Tab, TabAlign, TabKind, TabStrip};
 use crate::contract::{
     CollectionEvent, ContextMenuRequest, DropAt, DropKind, DropPlace, ListDrag, OsFiles, Props as _, ReorderRule, ShowCollection as _,
     ShowContainer as _, Sizing,
@@ -14,7 +14,7 @@ use crate::layout_components::Row;
 use crate::runtime::drag::OsFile;
 use crate::runtime::env::Label;
 use craft_behavior::{EditEvent, SelectionChange, keyed};
-use egui::{Pos2, Response, Ui};
+use egui::{Pos2, Rect, Response, Ui};
 use std::borrow::Cow;
 use std::hash::Hash;
 
@@ -220,6 +220,8 @@ pub struct DocumentTabsOutput<D> {
     pub events: Vec<DocumentTabsEvent<D>>,
     /// The tab under the pointer this pass, also while another component holds the press: the Move tool's transfer reads it.
     pub hovered: Option<D>,
+    /// The rect of each shown tab, in screen space, in the strip's order: where a host marks the selected one.
+    pub tab_rects: Vec<(D, Rect)>,
 }
 
 type Area<'a> = Box<dyn FnMut(&mut Ui) + 'a>;
@@ -256,6 +258,10 @@ pub struct DocumentTabs<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug
     sizing: Option<Sizing>,
     closes: TabCloses,
     align: TabAlign,
+    panel_look: Option<PanelTabLook>,
+    least_letters: Option<usize>,
+    keep_shown: Option<bool>,
+    center_shown: bool,
 }
 
 impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> DocumentTabs<'a, D> {
@@ -276,7 +282,36 @@ impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Documen
             sizing: None,
             closes: TabCloses::Platform,
             align: TabAlign::Start,
+            panel_look: None,
+            least_letters: None,
+            keep_shown: None,
+            center_shown: false,
         }
+    }
+
+    /// How many of each title's first letters a shrunk tab still shows, over the look's own count.
+    pub fn least_letters(mut self, letters: usize) -> Self {
+        self.least_letters = Some(letters);
+        self
+    }
+
+    /// Whether the selected tab keeps its whole title while the others shrink, over the look's own rule.
+    pub fn keep_shown(mut self, on: bool) -> Self {
+        self.keep_shown = Some(on);
+        self
+    }
+
+    /// Where the tabs overflow, the selected tab sits in the middle of the ones shown.
+    pub fn center_shown(mut self, on: bool) -> Self {
+        self.center_shown = on;
+        self
+    }
+
+    /// Draws the tabs as a dock group's panel tabs in `look`, so a strip in a group's header reads as that group's own
+    /// tabs (a Timeline's sequences standing for its tab, `HeaderPlace::Replaces`).
+    pub fn panel_look(mut self, look: PanelTabLook) -> Self {
+        self.panel_look = Some(look);
+        self
     }
 
     /// Which closable tabs show their close button, and where.
@@ -371,6 +406,10 @@ impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Documen
             sizing,
             closes,
             align,
+            panel_look,
+            least_letters,
+            keep_shown,
+            center_shown,
         } = self;
         let source = keyed(tabs, |tab: &DocumentTab<D>| tab.id.clone()).with_text(|tab| Cow::Borrowed(tab.label.as_str()));
         let make_strip = || {
@@ -379,6 +418,18 @@ impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Documen
                 .can_close(move |key: &D| tabs.iter().any(|tab| &tab.id == key && tab.closable))
                 .entry_key(move |key: &D| tabs.iter().find(|tab| &tab.id == key).and_then(|tab| tab.list_key.clone()))
                 .align(align);
+            if let Some(look) = panel_look {
+                strip = strip.kind(TabKind::Panel).panel_look(look);
+            }
+            if let Some(letters) = least_letters {
+                strip = strip.least_letters(letters);
+            }
+            if let Some(keep) = keep_shown {
+                strip = strip.keep_shown(keep);
+            }
+            if center_shown {
+                strip = strip.center_shown();
+            }
             if let Some(key) = &strip_key {
                 strip = strip.automation_key(key.clone());
             }
@@ -513,10 +564,11 @@ impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Documen
         };
         let shown = match shown {
             Ok(shown) => shown,
-            Err(response) => return DocumentTabsOutput { response, events: Vec::new(), hovered: None },
+            Err(response) => return DocumentTabsOutput { response, events: Vec::new(), hovered: None, tab_rects: Vec::new() },
         };
         let mut events = Vec::new();
         let response = shown.response.response.clone();
+        let tab_rects = shown.tab_rects.clone();
         for event in shown.response.events {
             match event {
                 CollectionEvent::Selection { change: SelectionChange::Set(keys), .. } => {
@@ -556,6 +608,6 @@ impl<'a, D: Clone + Eq + Hash + Send + Sync + std::fmt::Debug + 'static> Documen
         if shown.empty_double {
             events.push(DocumentTabsEvent::EmptyDoubleClick);
         }
-        DocumentTabsOutput { response, events, hovered: hovered.into_inner() }
+        DocumentTabsOutput { response, events, hovered: hovered.into_inner(), tab_rects }
     }
 }
