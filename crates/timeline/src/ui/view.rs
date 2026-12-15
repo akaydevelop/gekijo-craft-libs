@@ -187,6 +187,19 @@ const VIDEO_FIT_MARGIN_SHARE: f32 = 0.06;
 /// How many edge reaches (`size.hit.target`) a second the time area auto-scrolls by while a gesture runs at its edge.
 const AUTO_SCROLL_REACHES_PER_SECOND: f32 = 10.0;
 
+/// How a dragged marquee selection box in the timeline lanes paints, app-wide. An app sets it once at its root
+/// (`RootEnv::values`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, craft_ui::runtime::env::EnvValue, craft_ui::contract::MemoProps)]
+#[env(style)]
+#[non_exhaustive]
+pub enum MarqueeStyle {
+    /// Follows `TimelineLook`: white marching ants in `TimelineLook::Video`, accent box elsewhere.
+    #[default]
+    FollowLook,
+    /// Accent fill (`accent.soft`) with solid accent border (`accent.solid`), even under `TimelineLook::Video`.
+    Accent,
+}
+
 /// The look of the timeline's own chrome (the time area, its ruler, its clips and its panel), app-wide. An app sets it
 /// once at its root (`RootEnv::values`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, craft_ui::runtime::env::EnvValue, craft_ui::contract::MemoProps)]
@@ -478,6 +491,8 @@ pub enum WheelScroll {
     Tracks,
     /// The plain wheel scrolls time; Cmd/Ctrl scrolls the pane.
     Time,
+    /// Both the plain wheel and Cmd/Ctrl scroll time horizontally; Shift is left free (e.g. track-height resize).
+    TimeAndCmd,
 }
 
 /// How much chrome a view draws.
@@ -753,16 +768,19 @@ impl<'a> TimelineView<'a> {
             }
             return;
         }
-        // `Time` swaps the plain and the Cmd/Ctrl wheel. The vertical wheel that scrolls time reaches the view over the
-        // panes through its sideways zone (`sense`), and the other one goes to the pane under the pointer.
+        // `Time` swaps the plain and the Cmd/Ctrl wheel. `TimeAndCmd` keeps both plain and Cmd/Ctrl scrolling
+        // horizontally and leaves Shift out (so Shift+wheel only resizes tracks). The vertical wheel that scrolls
+        // time reaches the view over the panes through its sideways zone (`sense`), and the other one goes to the pane
+        // under the pointer.
         let cmd = wheel.mods.cmd || wheel.mods.ctrl;
-        let time_first = self.wheel_scroll == WheelScroll::Time;
         let sideways = if wheel.scroll.x.abs() > wheel.scroll.y.abs() {
             Some(wheel.scroll.x)
-        } else if wheel.mods.shift || cmd != time_first {
-            Some(wheel.scroll.y)
         } else {
-            None
+            match self.wheel_scroll {
+                WheelScroll::TimeAndCmd => (!wheel.mods.shift).then_some(wheel.scroll.y),
+                WheelScroll::Time => (wheel.mods.shift || !cmd).then_some(wheel.scroll.y),
+                WheelScroll::Tracks => (wheel.mods.shift || cmd).then_some(wheel.scroll.y),
+            }
         };
         if let Some(points) = sideways {
             next.scroll_by(-points, self.end, width);
@@ -837,6 +855,7 @@ impl Component for TimelineView<'_> {
         let bar = if video { cx.scroll_bar_of(ScrollBarKind::Docked) } else { cx.scroll_bar() };
         let playhead = if video { cx.tokens.color.line.focus } else { cx.tokens.color.accent.solid };
         let fit_gutter = if video { bar.thickness } else { 0.0 };
+        let accent_marquee = cx.env::<MarqueeStyle>() == MarqueeStyle::Accent;
         TimelineViewStyle {
             metrics: Metrics::new(),
             // The bar's thumb ends zoom; the app's root look says whether they show grips.
@@ -855,9 +874,9 @@ impl Component for TimelineView<'_> {
             fit_gutter,
             own_row: video,
             snap_ends: video,
-            ants: video,
+            ants: video && !accent_marquee,
             marquee_fill: cx.color(cx.tokens.color.accent.soft),
-            marquee_edge: cx.color(cx.tokens.color.accent.border),
+            marquee_edge: cx.color(if accent_marquee { cx.tokens.color.accent.solid } else { cx.tokens.color.accent.border }),
         }
     }
 
@@ -867,6 +886,7 @@ impl Component for TimelineView<'_> {
         let sideways = match self.wheel_scroll {
             WheelScroll::Time => Sense::WHEEL_SIDEWAYS,
             WheelScroll::Tracks => Sense::WHEEL_SIDEWAYS_CMD,
+            WheelScroll::TimeAndCmd => Sense::WHEEL_SIDEWAYS | Sense::WHEEL_SIDEWAYS_CMD,
         };
         Sense::FOCUS | Sense::TAKE_FOCUS | Sense::WHEEL | sideways
     }

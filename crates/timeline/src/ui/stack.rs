@@ -1108,13 +1108,23 @@ impl Component for TrackRow<'_> {
                 .tooltip(action.label.to_owned());
         }
         let row = self.row();
+        // Track height resize belongs solely to the left track header column (right column in RTL),
+        // never across the timeline clip lanes.
+        let (grab_left, grab_right) = match self.cell(&LANE) {
+            Some(lane) if cx.flow.is_rtl() => (lane.right(), row.right()),
+            Some(lane) => (row.left(), lane.left()),
+            None => (row.left(), row.right()),
+        };
         let reach = cx.style.edge;
         // The bottom edge of a video row reaches into the row only; beside the divider it sits above the divider's hit
         // bar, so the divider keeps its own hit area.
         let beyond = if self.above_divider { 0.0 } else { reach };
         let bottom = if self.beside_divider { row.bottom() - cx.style.divider_reach } else { row.bottom() };
         let drag = |part: PartKey, y: f32, beyond: f32, cx: &mut PartsCx<'_, Self>| {
-            let grab = Rect::from_min_max(Pos2::new(row.left(), y - reach), Pos2::new(row.right(), y + beyond));
+            if grab_right <= grab_left {
+                return;
+            }
+            let grab = Rect::from_min_max(Pos2::new(grab_left, y - reach), Pos2::new(grab_right, y + beyond));
             cx.part(part, grab)
                 .sense(Sense::DRAG)
                 .priority(HitPriority::new(HitLevel::Edge, 0))

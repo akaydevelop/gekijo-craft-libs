@@ -112,13 +112,14 @@ pub fn edge_at(clips: &[(ClipId, TimeRange)], view: &TimeView, left: f32, x: f32
     best.map(|r| EdgeHit { clip: r.clip, edge: r.edge, inside: r.inside, distance: r.distance })
 }
 
-/// The trim the Selection tool starts at an edge: Cmd+Shift rolls, Cmd ripples, else a regular
-/// trim. With `no_modifier` (Premiere's Trim setting "Allow Selection tool to choose Roll and
-/// Ripple trims without modifier key") no modifier is needed: on the cut (within
-/// `zones.roll`, a clip on the other side) it rolls, elsewhere on the edge it ripples.
+/// The trim the Selection tool starts at an edge: Cmd+Shift (or Cmd right between two touching
+/// clips, within `zones.roll`) rolls, Cmd elsewhere ripples, else a regular trim. With
+/// `no_modifier` (Premiere's Trim setting "Allow Selection tool to choose Roll and Ripple trims
+/// without modifier key") no modifier is needed: on the cut (within `zones.roll`, a clip on the
+/// other side) it rolls, elsewhere on the edge it ripples.
 // filmcraft: crates/ui-egui/src/panels/timeline_hit.rs:26 `selection_trim_kind`.
 pub fn selection_trim(command: bool, shift: bool, no_modifier: bool, distance: f32, has_neighbour: bool, zones: &EdgeZones) -> TrimKind {
-    if command && shift {
+    if command && (shift || (has_neighbour && distance <= zones.roll)) {
         TrimKind::Roll
     } else if command {
         TrimKind::Ripple

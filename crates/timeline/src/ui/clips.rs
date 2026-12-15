@@ -39,8 +39,8 @@ use crate::timecode::append_time;
 
 /// The locked hatch's line spacing, as a share of the control height.
 const HATCH_STEP_SHARE: f32 = 0.25;
-/// Within this share of the edge zone of a cut, the Selection tool with its no-modifier trims rolls.
-const ROLL_SHARE: f32 = 0.5;
+/// Within this share of the edge zone of a cut, the Selection tool rolls between touching clips.
+const ROLL_SHARE: f32 = 0.65;
 
 /// The clip body of `CLIP.at(id)`; its start and end edges are `CLIP_START.at(id)` and `CLIP_END.at(id)`, which rank
 /// above the body.
@@ -1142,6 +1142,20 @@ impl<'a> ClipLane<'a> {
                 }
             }
         }
+        for clip in &self.clips {
+            for key in [CLIP_START, CLIP_END] {
+                let Some(result) = cx.part_if_declared(key.at(clip.id.0)) else { continue };
+                if !result.hovered || result.press.phase.button_down() {
+                    continue;
+                }
+                if let Some(pos) = cx.hover_pos(key.at(clip.id.0))
+                    && let Grab::Edge { kind: TrimKind::Roll, .. } = geometry.grab(pos.x, cx.modifiers())
+                {
+                    cx.cursor(CursorIcon::ResizeColumn, CursorPriority::Part);
+                }
+                break;
+            }
+        }
         if pressing.is_none()
             && let Some(result) = cx.part_if_declared(BACKDROP)
             && result.press.phase.is_press()
@@ -1636,9 +1650,11 @@ impl<'a> ClipLane<'a> {
         }
     }
 
-    /// The bracket of the edge a press would grab, at `Opacity::DISABLED`, while the pointer rests on an edge part and
-    /// no press runs.
+    /// The bracket of the edge a press would grab while the pointer rests on an edge part and no press runs.
+    /// Modifier trims (Roll, Ripple) draw at full opacity (with a cut highlight on Roll) so pressing Ctrl/Cmd is
+    /// immediately responsive and visible; unmodified hover uses `Opacity::SECONDARY`.
     fn paint_hover_bracket<C: Component>(&self, draw: &Draw<'_>, geometry: &Lane<'_>, look: &ClipLook, cx: &Cx<'_, C>) {
+        let mods = cx.modifiers();
         for clip in &self.clips {
             for key in [CLIP_START, CLIP_END] {
                 let Some(result) = cx.part_if_declared(key.at(clip.id.0)) else { continue };
@@ -1646,8 +1662,28 @@ impl<'a> ClipLane<'a> {
                     continue;
                 }
                 let Some(pos) = cx.hover_pos(key.at(clip.id.0)) else { continue };
-                if let Grab::Edge { clip, edge, kind, .. } = geometry.grab(pos.x, result.press.mods) {
-                    draw.faded(Opacity::DISABLED, |draw| geometry.brackets(draw, clip, edge, kind, look));
+                if let Grab::Edge { clip, edge, kind, .. } = geometry.grab(pos.x, mods) {
+                    if matches!(kind, TrimKind::Roll | TrimKind::Ripple) {
+                        geometry.brackets(draw, clip, edge, kind, look);
+                        if kind == TrimKind::Roll
+                            && let Some(info) = geometry.info(clip)
+                        {
+                            let at = match edge {
+                                ClipEdge::In => info.range.start,
+                                ClipEdge::Out => info.range.end(),
+                            };
+                            let x = geometry.axis.x_of(at, geometry.lane.left());
+                            if x.is_finite() {
+                                draw.stroke(
+                                    &PaintShape::Path(vec![pos2(x, geometry.lane.top()), pos2(x, geometry.lane.bottom())]),
+                                    StrokeWidth::Medium,
+                                    look.trim,
+                                );
+                            }
+                        }
+                    } else {
+                        draw.faded(Opacity::SECONDARY, |draw| geometry.brackets(draw, clip, edge, kind, look));
+                    }
                     return;
                 }
             }

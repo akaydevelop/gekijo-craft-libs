@@ -88,6 +88,19 @@ impl RowForm {
     }
 }
 
+/// Whether menu items and command rows keep square corners or use a concentric small radius inside popups.
+/// An app sets it once at its root (`RootEnv::values`); the default is square.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, crate::runtime::env::EnvValue, crate::contract::MemoProps)]
+#[env(style)]
+#[non_exhaustive]
+pub enum CommandRowCorners {
+    /// Zero radius (square edges).
+    #[default]
+    Square,
+    /// Concentric small radius (`radius.control.min(4.0)` = 4 px inside an 8 px popup).
+    Rounded,
+}
+
 /// How the active row of a menu, a popup list's command rows and the palette, and an open menu bar title, show it. An
 /// app sets it once at its root (`RootEnv::values`); the default is the accent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, crate::runtime::env::EnvValue, crate::contract::MemoProps)]
@@ -317,7 +330,11 @@ impl RowStyleCx for StyleCx<'_> {
     }
 
     fn command_row_look(&self) -> SurfaceLook {
-        SurfaceLook::new(self.command_row_surface()).radius(egui::CornerRadius::ZERO)
+        let radius = match self.env::<CommandRowCorners>() {
+            CommandRowCorners::Square => egui::CornerRadius::ZERO,
+            CommandRowCorners::Rounded => crate::style::UiTokens::corner(self.tokens.shape.radius.control.min(4.0)),
+        };
+        SurfaceLook::new(self.command_row_surface()).radius(radius)
     }
 
     fn row_ink(&self, base: Rgba) -> Stateful<StyleColor> {

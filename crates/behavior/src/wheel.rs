@@ -434,6 +434,8 @@ pub enum SidewaysWheel {
     Plain,
     /// The wheel with Cmd or Ctrl.
     Command,
+    /// Both plain and Cmd/Ctrl wheels.
+    Both,
 }
 
 impl SidewaysWheel {
@@ -514,12 +516,11 @@ impl<O> WheelTaker<O> {
     pub fn for_sense(owner: O, rect: Rect, sense: Sense) -> Option<Self> {
         let all = sense.contains(Sense::WHEEL);
         let focused = sense.contains(Sense::WHEEL_Y_FOCUSED);
-        let sideways = if sense.contains(Sense::WHEEL_SIDEWAYS) {
-            Some(SidewaysWheel::Plain)
-        } else if sense.contains(Sense::WHEEL_SIDEWAYS_CMD) {
-            Some(SidewaysWheel::Command)
-        } else {
-            None
+        let sideways = match (sense.contains(Sense::WHEEL_SIDEWAYS), sense.contains(Sense::WHEEL_SIDEWAYS_CMD)) {
+            (true, true) => Some(SidewaysWheel::Both),
+            (true, false) => Some(SidewaysWheel::Plain),
+            (false, true) => Some(SidewaysWheel::Command),
+            (false, false) => None,
         };
         let taker = WheelTaker::new(owner, rect)
             .horizontal(all || sense.contains(Sense::WHEEL_X))
@@ -858,7 +859,7 @@ fn split_at<O: Copy + PartialEq>(
     // With Alt, which zooms such a view, either zone takes it: a pane that can scroll would keep the zoom from it.
     let held_wheel = SidewaysWheel::of(wheel.mods);
     let alt = wheel.mods.alt;
-    let is_zone = |t: &WheelTaker<O>| t.sideways.is_some_and(|zone| alt || zone == held_wheel);
+    let is_zone = |t: &WheelTaker<O>| t.sideways.is_some_and(|zone| alt || zone == SidewaysWheel::Both || zone == held_wheel);
     let sideways = (wheel.scroll.y != 0.0 && zone_view.is_none() && held_vertical.is_none())
         .then(|| under.iter().copied().find(|t| free(t) && (is_zone(t) || (t.vertical && !t.scrolls))))
         .flatten()

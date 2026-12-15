@@ -1,6 +1,6 @@
 //! Clip edges, trims and snapping.
 
-use crate::clips::{ClipEdge, EdgeZones, SnapTargets, edge_at, edge_zone, snap_time, snap_time_except};
+use crate::clips::{ClipEdge, EdgeZones, SnapTargets, TrimKind, edge_at, edge_zone, selection_trim, snap_time, snap_time_except};
 use crate::model::ClipId;
 use crate::time::{TICKS_PER_SECOND, Tick, TimeRange, TimeView};
 use craft_ui::testing::trial;
@@ -121,4 +121,16 @@ fn a_drag_never_snaps_to_its_own_clips() {
     targets.push(seconds(10));
     let (_, ownerless) = snap_time_except(&targets, near_own_start, &view(), 5.0, &[ClipId(1)]);
     assert_eq!(ownerless, Some(seconds(10)));
+}
+
+#[trial]
+fn selection_trim_rolls_with_command_on_shared_cut() {
+    // Holding Ctrl/Cmd right between touching clips (within roll distance) starts a Roll trim.
+    assert_eq!(selection_trim(true, false, false, 0.0, true, &ZONES), TrimKind::Roll);
+    assert_eq!(selection_trim(true, false, false, ZONES.roll, true, &ZONES), TrimKind::Roll);
+    // Further into one clip or with no neighbour, Ctrl/Cmd stays a Ripple trim.
+    assert_eq!(selection_trim(true, false, false, ZONES.roll + 1.0, true, &ZONES), TrimKind::Ripple);
+    assert_eq!(selection_trim(true, false, false, 0.0, false, &ZONES), TrimKind::Ripple);
+    // Ctrl/Cmd+Shift still rolls anywhere in the edge zone with a neighbour.
+    assert_eq!(selection_trim(true, true, false, ZONES.edge, true, &ZONES), TrimKind::Roll);
 }
