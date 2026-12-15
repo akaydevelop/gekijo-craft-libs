@@ -381,7 +381,11 @@ pub struct ClipLook {
     hatch_step: f32,
     /// The bracket of a ripple edit point.
     ripple: StyleColor,
-    /// The bracket of a roll or trim edit point.
+    /// The bracket and cut line of a rolling edit point (accent pink).
+    roll: StyleColor,
+    /// The subtle translucent wash behind a rolling edit cut.
+    roll_wash: StyleColor,
+    /// The bracket of a trim edit point.
     trim: StyleColor,
     /// The fill of the selected gap.
     gap: StyleColor,
@@ -429,6 +433,8 @@ impl ClipLook {
         ClipLook {
             name_band: caption_line + 2.0 * tokens.space.gap.tight,
             ripple: cx.color(tokens.color.status.bad.solid),
+            roll: cx.color(tokens.color.accent.solid),
+            roll_wash: cx.color(tokens.color.accent.soft),
             trim: cx.color(tokens.color.status.warn.solid),
             gap: cx.color(tokens.color.state.selected),
             wash: cx.color(tokens.color.text.on_strong),
@@ -555,6 +561,7 @@ impl Grab {
     /// The cursor a running gesture of `tool` on the grab keeps.
     fn cursor(self, tool: TimelineTool) -> Option<CursorIcon> {
         match self {
+            Grab::Edge { kind: TrimKind::Roll, .. } => Some(CursorIcon::ResizeColumn),
             Grab::Edge { .. } => Some(CursorIcon::ResizeHorizontal),
             Grab::Body(_) if matches!(tool, TimelineTool::Slip | TimelineTool::Slide) => Some(CursorIcon::ResizeHorizontal),
             Grab::Body(_) | Grab::Track => Some(CursorIcon::Grabbing),
@@ -1665,22 +1672,6 @@ impl<'a> ClipLane<'a> {
                 if let Grab::Edge { clip, edge, kind, .. } = geometry.grab(pos.x, mods) {
                     if matches!(kind, TrimKind::Roll | TrimKind::Ripple) {
                         geometry.brackets(draw, clip, edge, kind, look);
-                        if kind == TrimKind::Roll
-                            && let Some(info) = geometry.info(clip)
-                        {
-                            let at = match edge {
-                                ClipEdge::In => info.range.start,
-                                ClipEdge::Out => info.range.end(),
-                            };
-                            let x = geometry.axis.x_of(at, geometry.lane.left());
-                            if x.is_finite() {
-                                draw.stroke(
-                                    &PaintShape::Path(vec![pos2(x, geometry.lane.top()), pos2(x, geometry.lane.bottom())]),
-                                    StrokeWidth::Medium,
-                                    look.trim,
-                                );
-                            }
-                        }
                     } else {
                         draw.faded(Opacity::SECONDARY, |draw| geometry.brackets(draw, clip, edge, kind, look));
                     }
@@ -2050,7 +2041,30 @@ impl Lane<'_> {
     /// The brackets of an edit point at `clip`'s `edge` trimmed as `kind`: a roll marks both sides of the cut. Ripple
     /// brackets take the look's ripple colour, the others its trim colour. A clip not on this lane has none.
     fn brackets(&self, draw: &Draw<'_>, clip: ClipId, edge: ClipEdge, kind: TrimKind, look: &ClipLook) {
-        let color = if kind == TrimKind::Ripple { look.ripple } else { look.trim };
+        let color = match kind {
+            TrimKind::Ripple => look.ripple,
+            TrimKind::Roll => look.roll,
+            _ => look.trim,
+        };
+        if kind == TrimKind::Roll
+            && let Some(info) = self.info(clip)
+        {
+            let at = match edge {
+                ClipEdge::In => info.range.start,
+                ClipEdge::Out => info.range.end(),
+            };
+            let x = self.axis.x_of(at, self.lane.left());
+            if x.is_finite() {
+                let wash_h = (self.lane.height() - 2.0 * look.bracket_inset).max(4.0);
+                let wash = Rect::from_center_size(pos2(x, self.lane.center().y), Vec2::new(14.0, wash_h));
+                draw.fill(&PaintShape::Rect(wash, CornerRadius::same(3)), look.roll_wash);
+                draw.stroke(
+                    &PaintShape::Path(vec![pos2(x, self.lane.top()), pos2(x, self.lane.bottom())]),
+                    StrokeWidth::Medium,
+                    look.roll,
+                );
+            }
+        }
         let other_side = match edge {
             ClipEdge::In => ClipEdge::Out,
             ClipEdge::Out => ClipEdge::In,

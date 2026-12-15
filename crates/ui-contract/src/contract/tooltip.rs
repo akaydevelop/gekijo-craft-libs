@@ -431,7 +431,8 @@ fn show_tip(call: TipCall<'_>) {
     } else {
         state.since = None;
     }
-    let due = state.since.map(|since| since + if when_now { 0.0 } else { DELAY });
+    let delay = env.get::<crate::runtime::env::MotionSpeed>().tooltip_delay();
+    let due = state.since.map(|since| since + if when_now { 0.0 } else { delay });
     let in_grace = pass_state::with::<Grace, _>(ctx, |grace| grace.0.is_some_and(|hid| now - hid < GRACE));
     let show = wants && !suppressed && due.is_some_and(|due| now >= due || in_grace);
     if let (Some(due), true, false) = (due, wants, show)

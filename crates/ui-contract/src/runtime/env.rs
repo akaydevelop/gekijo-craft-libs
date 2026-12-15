@@ -56,7 +56,7 @@ pub(crate) use tokens::TokenInputs;
 #[cfg(feature = "testing")]
 pub(crate) use tokens::root_token_resolves;
 use tokens::tokens_for;
-pub use values::{AltCodeKeys, AltCodePages, ArenaId, ColumnAlign, InBar, MotionPolicy, PaneEdge, PopupRegion, RowPressed, Scale, WheelSpeed};
+pub use values::{AltCodeKeys, AltCodePages, ArenaId, ColumnAlign, InBar, MotionPolicy, MotionSpeed, PaneEdge, PopupRegion, RowPressed, Scale, WheelSpeed};
 pub use view::EnvView;
 
 /// The inherited context of a `Ui`: one `Arc` clone per read.
@@ -996,7 +996,8 @@ impl Env {
         let app = host.as_ref().and_then(|host| craft_theme::AppId::parse(host.app().id).ok());
         let inputs = TokenInputs::of(root, resolved, app);
         let tokens = tokens_for(ctx, &inputs);
-        let motion = MotionPolicy::new(motion_mode(ctx, resolved.motion), tokens.tokens().motion);
+        let motion_tokens = root.values.get::<MotionSpeed>().apply(tokens.tokens().motion);
+        let motion = MotionPolicy::new(motion_mode(ctx, resolved.motion), motion_tokens);
         let os = windows::os_of(ctx);
         let scale = Scale(pixels_per_point);
         let line_ratio = crate::fonts::stack_facts(ctx).line_ratio;

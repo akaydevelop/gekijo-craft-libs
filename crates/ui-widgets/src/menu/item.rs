@@ -32,10 +32,6 @@ const LEADS: ColumnKey = ColumnKey::new("menu_leads");
 /// The column of a level's samples, and the gap before it, between the label and the shortcut.
 const SAMPLES: ColumnKey = ColumnKey::new("menu_samples");
 
-/// The seconds the pointer rests on a row it crossed on its way to another row's open submenu before the row takes
-/// over: opens its own submenu, or closes the open one. A row the pointer does not cross that way takes over at once.
-const AIM_REST: f64 = 0.3;
-
 /// Closes the menus out from the one a picked row runs in. Focus leaves them first, so a command the row fires after
 /// this reaches the stop focus returns to. Every row that runs on a pick (`MenuItem`, `MenuIconRow`) closes through
 /// this one path.
@@ -749,7 +745,8 @@ impl Component for MenuItem<'_> {
                 0.0
             }
         };
-        let takes_over = hovered && (!heading || rested >= AIM_REST);
+        let aim_rest = cx.env.get::<crate::runtime::env::MotionSpeed>().submenu_aim_rest();
+        let takes_over = hovered && (!heading || rested >= aim_rest);
         // The first key in a menu the pointer opened, on a row the pointer did not light, is answered by `RowInput::of`.
         let first_key = input.withheld;
         // The focused row of a menu that the pointer opened is not active: the keyboard makes it so when focus lands on
@@ -760,8 +757,8 @@ impl Component for MenuItem<'_> {
         self.active = enabled && active;
         self.active_highlight = enabled && active_highlight;
         // A crossed row waits for the rest to end: one pass when it does.
-        if hovered && heading && rested < AIM_REST {
-            frame::request_repaint_after(&ctx, AIM_REST - rested);
+        if hovered && heading && rested < aim_rest {
+            frame::request_repaint_after(&ctx, aim_rest - rested);
         }
         let typed = enabled && level.take_run(cx.id);
         self.withheld = first_key;

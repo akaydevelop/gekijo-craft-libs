@@ -112,6 +112,8 @@ pub enum CommandHighlight {
     Accent,
     /// The hover tint (`state.hover`) with the row's own ink, as a row with an open submenu shows it.
     Hover,
+    /// Soft accent wash (`accent.soft`) with a hairline `accent.border` outline and the row's own ink.
+    SoftAccent,
 }
 
 /// How the chosen row of a listbox (a select's or a combo box's open list) shows it. An app sets it once at its root
@@ -224,6 +226,7 @@ pub(super) fn fill_of(cx: &StyleCx<'_>, key: FillKey) -> Stateful<StyleColor> {
             RuleFill::Selected => state.selected,
             RuleFill::SelectedHover => selected_hover,
             RuleFill::Accent => cx.tokens.color.accent.solid,
+            RuleFill::AccentSoft => cx.tokens.color.accent.soft,
             RuleFill::Hover => hover,
         };
         fill = fill.when(rule.flags, c(rgba));
@@ -251,6 +254,8 @@ enum RuleFill {
     Selected,
     SelectedHover,
     Accent,
+    /// Soft accent wash (`accent.soft`) with the row's own ink.
+    AccentSoft,
     /// The hover token itself: translucent, so it tints the surface under a row of a menu.
     Hover,
 }
@@ -285,6 +290,7 @@ fn flag_rules(form: RowForm, highlight: CommandHighlight, chosen: ChosenOption) 
             let lead = match highlight {
                 CommandHighlight::Accent => FlagRule { flags: Flags::LEAD, fill: RuleFill::Accent, ink: RuleInk::OnAccent },
                 CommandHighlight::Hover => FlagRule { flags: Flags::LEAD, ..emphasized },
+                CommandHighlight::SoftAccent => FlagRule { flags: Flags::LEAD, fill: RuleFill::AccentSoft, ink: RuleInk::Base },
             };
             return vec![emphasized, lead];
         }
@@ -334,7 +340,13 @@ impl RowStyleCx for StyleCx<'_> {
             CommandRowCorners::Square => egui::CornerRadius::ZERO,
             CommandRowCorners::Rounded => crate::style::UiTokens::corner(self.tokens.shape.radius.control.min(4.0)),
         };
-        SurfaceLook::new(self.command_row_surface()).radius(radius)
+        let mut look = SurfaceLook::new(self.command_row_surface()).radius(radius);
+        if self.env::<CommandHighlight>() == CommandHighlight::SoftAccent {
+            let clear = self.color(Rgba::TRANSPARENT);
+            let border = Stateful::new(clear).when(Flags::LEAD, self.color(self.tokens.color.accent.border));
+            look = look.border(border, 1.0);
+        }
+        look
     }
 
     fn row_ink(&self, base: Rgba) -> Stateful<StyleColor> {

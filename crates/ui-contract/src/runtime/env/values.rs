@@ -84,6 +84,60 @@ pub enum AltCodeKeys {
     Keypad,
 }
 
+/// How fast interactive motion runs across Craft widgets, popups, tooltips, and timeline eases.
+/// An app sets it once at its root (`RootEnv::values`); the default is [`Standard`](Self::Standard).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, crate::contract::MemoProps)]
+#[non_exhaustive]
+pub enum MotionSpeed {
+    /// Theme defaults (`hover: 80 ms`, `open: 150 ms`, `move: 150 ms`, tooltip `0.6 s`).
+    #[default]
+    Standard,
+    /// Low-latency responsive profile (`hover: 45 ms`, `open: 80 ms`, `move: 85 ms`, tooltip `0.30 s`)
+    /// that keeps every transition animated while reacting crisply to mouse and keyboard input.
+    Snappy,
+}
+
+impl MotionSpeed {
+    /// Adjusts `tokens` for this speed profile while respecting `tokens.reduced`.
+    pub const fn apply(self, tokens: MotionTokens) -> MotionTokens {
+        match self {
+            MotionSpeed::Standard => tokens,
+            MotionSpeed::Snappy if tokens.reduced => tokens,
+            MotionSpeed::Snappy => MotionTokens {
+                hover: craft_theme::Motion { millis: 45, easing: craft_theme::Easing::Enter },
+                open: craft_theme::Motion { millis: 80, easing: craft_theme::Easing::Enter },
+                r#move: craft_theme::Motion { millis: 85, easing: craft_theme::Easing::Enter },
+                caret: craft_theme::Motion { millis: 60, easing: craft_theme::Easing::Enter },
+                outline: craft_theme::Motion { millis: 70, easing: craft_theme::Easing::Enter },
+                zoom_step: craft_theme::Motion { millis: 100, easing: craft_theme::Easing::Standard },
+                ..tokens
+            },
+        }
+    }
+
+    /// Hover dwell seconds before a tooltip opens.
+    pub const fn tooltip_delay(self) -> f64 {
+        match self {
+            MotionSpeed::Standard => crate::contract::tooltip::DELAY,
+            MotionSpeed::Snappy => 0.30,
+        }
+    }
+
+    /// Aim-cone rest seconds before a sibling menu item switches away from an open submenu.
+    pub const fn submenu_aim_rest(self) -> f64 {
+        match self {
+            MotionSpeed::Standard => 0.3,
+            MotionSpeed::Snappy => 0.14,
+        }
+    }
+}
+
+impl EnvValue for MotionSpeed {
+    fn root() -> Self {
+        MotionSpeed::Standard
+    }
+}
+
 /// The motion mode in effect, carried in `Env.motion`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
