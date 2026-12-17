@@ -21,7 +21,7 @@ use craft_ui::contract::{
     Access, Common, Component, ContentPainter, Cx, MeasureCx, Name, NoValue, Outcome, PaintUi, PartsCx, Pointer as _, Props as _, Remember as _,
     Role, Styled as _,
 };
-use craft_ui::primitives::{ContentPainterCx, Draw, PaintShape, StrokeWidth, TextRun};
+use craft_ui::primitives::{ContentPainterCx, Draw, PaintShape, RectSide, RuleKind, StrokeWidth, TextRun};
 use craft_ui::runtime::edit::next_gesture_id;
 use craft_ui::runtime::env::{Label, WordSet as _};
 use craft_ui::style::{ComponentStyle, DataColor, Stateful, States, StyleColor, StyleCx, TypeRole};
@@ -41,6 +41,17 @@ use crate::timecode::append_time;
 const HATCH_STEP_SHARE: f32 = 0.25;
 /// Within this share of the edge zone of a cut, the Selection tool rolls between touching clips.
 const ROLL_SHARE: f32 = 0.65;
+/// Mod: the corner radius a clip, a caption bar and a transition paint with (3 px), and the breathing gap around a
+/// clip so two touching cuts read as two blocks. An edge the lane cuts off (a clip running past the view) stays flush.
+pub const CLIP_RADIUS: u8 = 3;
+pub const CLIP_INSET: f32 = 1.0;
+
+/// Mod: a clip's corners: rounded by [`CLIP_RADIUS`] on a side that borders empty time, square on a side that meets
+/// another clip at a cut or the lane's edge, so the 1 px line between two clips runs straight like a track rule.
+pub fn clip_corners(square_start: bool, square_end: bool) -> CornerRadius {
+    let (start, end) = (if square_start { 0 } else { CLIP_RADIUS }, if square_end { 0 } else { CLIP_RADIUS });
+    CornerRadius { nw: start, sw: start, ne: end, se: end }
+}
 
 /// The clip body of `CLIP.at(id)`; its start and end edges are `CLIP_START.at(id)` and `CLIP_END.at(id)`, which rank
 /// above the body.
@@ -353,8 +364,6 @@ impl<'a> ClipContent<'a> {
 pub struct ClipLook {
     /// The outline of a selected clip, and of a transition's box.
     pub(super) outline: StyleColor,
-    /// The line at a clip's start.
-    separator: StyleColor,
     /// The stripes of a locked track.
     hatch: StyleColor,
     /// The shade over a video editor's locked caption lane, at `Opacity::SPAN`: its captions stay readable under it.
@@ -445,7 +454,6 @@ impl ClipLook {
             lines: ValueLineLook::of(cx),
             // A video editor's is as light as the name: the accent would vanish on a clip of the accent's own hue.
             outline: cx.color(if video { tokens.color.text.on_strong } else { tokens.color.accent.solid }),
-            separator: cx.color(tokens.color.surface.canvas),
             hatch: cx.color(tokens.color.text.faint),
             locked_shade: cx.color(tokens.color.surface.scrim),
             name: {
@@ -1291,7 +1299,11 @@ impl<'a> ClipLane<'a> {
             }
             let grab = match track_select {
                 Some(backward) => {
-                    events.track_select = Some((geometry.rate_snap(from), backward));
+                    // Mod: the Track Select tools' anchor snaps to the cut under the pointer, so the picks the
+                    // rule fills in start on a clip boundary and not a few frames into a clip.
+                    let (from, snapped) = geometry.snapped(geometry.rate_snap(from), &[]);
+                    events.snapped_at = snapped;
+                    events.track_select = Some((from, backward));
                     Grab::Track
                 }
                 None => geometry.grab(start.origin.x, mods),
@@ -1490,6 +1502,16 @@ impl<'a> ClipLane<'a> {
             ClipFill::Neutral => &look.neutral_name,
         };
         let geometry = self.geometry(axis, lane, look);
+        // Mod: what a clip paints, inside its 1 px breathing gap and 3 px corners; an edge the lane cuts off is flush
+        // with the panel, so a clip running past the view keeps the panel's edge. The gap is at a clip's end only, so
+        // two touching clips stand 1 px apart, as thin as the rule between two tracks.
+        let painted = |body: Rect| -> Rect {
+            let left = body.left();
+            let right = if body.right() < lane.right() - 0.5 { body.right() - CLIP_INSET } else { body.right() };
+            let top = if body.top() > lane.top() + 0.5 { body.top() + CLIP_INSET } else { body.top() };
+            let bottom = if body.bottom() < lane.bottom() - 0.5 { body.bottom() - CLIP_INSET } else { body.bottom() };
+            Rect::from_min_max(pos2(left, top), pos2(right, bottom))
+        };
         if let Some(label) = self.track_label {
             let tint = palette.0[usize::from(label.0) % palette.0.len()].gamma_multiply(Opacity::WASH);
             ui.draw().data_fill(&PaintShape::Rect(lane, CornerRadius::ZERO), DataColor::new(tint));
@@ -1519,20 +1541,31 @@ impl<'a> ClipLane<'a> {
             // clip a drag carries over another, which the model lists last, hides the one under it and that one's line.
             for i in paint_order(&ranges, &has_line) {
                 let (clip, ghost, body, face) = &faces[i];
+                let paint = painted(*body);
+                // Mod: square where the clip meets another at a cut or runs to the lane's edge, rounded elsewhere.
+                let meets = |at: Tick, end: bool| {
+                    faces.iter().any(|(other, other_ghost, ..)| {
+                        !*other_ghost && other.id != clip.id && if end { other.range.start == at } else { other.range.end() == at }
+                    })
+                };
+                let corners = clip_corners(
+                    meets(clip.range.start, false) || body.left() <= lane.left() + 0.5,
+                    meets(clip.range.end(), true) || body.right() >= lane.right() - 0.5,
+                );
                 on_top.covered_by(clip.range, |_, _, line: &ValueLine<'_>| line.paint(ui, axis, &look.lines, cx));
                 // A ghost shares its clip's id, so it paints in no part's state: the clip's hover is not its own.
                 let face_draw = if *ghost { ui.draw() } else { ui.draw_part(CLIP.at(clip.id.0)) };
-                face_draw.data_fill(&PaintShape::Rect(*body, CornerRadius::ZERO), fill_of(clip));
+                face_draw.data_fill(&PaintShape::Rect(paint, corners), fill_of(clip));
                 if let Some(content) = &self.content {
-                    (content.0)(&ui.content_painter(cx), face, *body, clip);
+                    (content.0)(&ui.content_painter(cx), face, paint, clip);
                 }
                 // A video editor's name stands in the clip's name band, from the part of the clip in view; the standard
                 // one a pad in from the clip's top, in the rest of its height.
                 let room = if look.video {
                     let band = face.name_band;
-                    Rect::from_min_max(pos2(body.left() + look.pad, band.top()), pos2(body.right() - look.pad, band.bottom()))
+                    Rect::from_min_max(pos2(paint.left() + look.pad, band.top()), pos2(paint.right() - look.pad, band.bottom()))
                 } else {
-                    Rect::from_min_max(pos2(body.left() + look.pad, body.top() + look.pad), pos2(body.right() - look.pad, body.bottom()))
+                    Rect::from_min_max(pos2(paint.left() + look.pad, paint.top() + look.pad), pos2(paint.right() - look.pad, paint.bottom()))
                 };
                 if room.width() > 0.0 {
                     let name_color = if self.output_off && self.fill == ClipFill::Caption {
@@ -1546,8 +1579,12 @@ impl<'a> ClipLane<'a> {
                     let name = TextRun::new(clip.name).role(TypeRole::Caption).color(name_color).elide();
                     face_draw.text(room, &name);
                 }
-                if geometry.axis.x_of(clip.range.start, lane.left()) >= lane.left() {
-                    draw.stroke(&PaintShape::Path(vec![body.left_top(), body.left_bottom()]), StrokeWidth::Hairline, look.separator);
+                // Mod: a cut, where a clip starts as another ends, fills the 1 px gap with the rule the track rows part
+                // with, so the line between two clips and the line between two tracks look the same.
+                let cut = !*ghost && faces.iter().any(|(other, other_ghost, ..)| !*other_ghost && other.range.end() == clip.range.start);
+                if cut && body.left() > lane.left() + 0.5 {
+                    let gap = Rect::from_min_max(pos2(body.left() - CLIP_INSET, paint.top()), pos2(body.left(), paint.bottom()));
+                    draw.edge_rule(RuleKind::Divider, gap, RectSide::Left);
                 }
                 if let Some(line) = face_lines[i] {
                     on_top.add(clip.range, line);
@@ -1555,7 +1592,7 @@ impl<'a> ClipLane<'a> {
                 // A ghost is outlined as a selected clip is, as production drew the copy a drag will make.
                 if *ghost || self.selection.contains(&clip.id) {
                     let width = if look.video { StrokeWidth::Thick } else { StrokeWidth::Medium };
-                    draw.stroke(&PaintShape::Rect(*body, CornerRadius::ZERO), width, look.outline);
+                    draw.stroke(&PaintShape::Rect(paint, corners), width, look.outline);
                 }
             }
             if let Some(range) = self.in_out.and_then(|range| geometry.span(range)) {
@@ -1570,7 +1607,7 @@ impl<'a> ClipLane<'a> {
                 stripes(&draw, lane, look);
             } else if self.locked {
                 for (_, _, body, _) in faces.iter().filter(|(_, ghost, _, _)| !ghost) {
-                    stripes(&draw, *body, look);
+                    stripes(&draw, painted(*body), look);
                 }
             }
             self.paint_through_edits(&draw, &geometry, look);
@@ -2142,15 +2179,18 @@ impl Lane<'_> {
         match pressed.grab {
             Grab::Empty => None,
             Grab::Track => {
+                // Mod: the Track Select tools snap like every other drag: the pointer's time lands on a cut,
+                // clip edge or marker when one is near, and the snap line shows the target.
+                let (at, hit) = self.snapped(pressed.from + moved, &[]);
                 let edit = ClipEdit::Move {
                     clips: Vec::new(),
-                    delta: self.rate_snap(moved),
+                    delta: self.rate_snap(at - pressed.from),
                     track_delta: 0,
                     new_track: false,
                     copy: mods.alt,
                     insert: mods.cmd,
                 };
-                Some((edit, None))
+                Some((edit, hit))
             }
             Grab::Body(clip) => match self.tool {
                 TimelineTool::Slip => {

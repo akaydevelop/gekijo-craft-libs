@@ -550,8 +550,8 @@ impl<'a> TransitionSpans<'a> {
                 continue;
             }
             if self.face == TransitionFace::Outlined {
-                draw.fill(&PaintShape::Rect(rect, CornerRadius::ZERO), draw.role(|c| c.surface.sunken));
-                draw.stroke(&PaintShape::Rect(rect, CornerRadius::ZERO), StrokeWidth::Medium, draw.role(|c| c.accent.solid));
+                draw.fill(&PaintShape::Rect(rect, CornerRadius::same(super::clips::CLIP_RADIUS)), draw.role(|c| c.surface.sunken));
+                draw.stroke(&PaintShape::Rect(rect, CornerRadius::same(super::clips::CLIP_RADIUS)), StrokeWidth::Medium, draw.role(|c| c.accent.solid));
                 draw.text(rect, &TextRun::new(info.name.as_str()).elide());
                 continue;
             }
@@ -559,19 +559,19 @@ impl<'a> TransitionSpans<'a> {
             // a corner tag only where it fits whole. The box shades what is under it (the clips, an edit point's
             // bracket) with the scrim rather than hiding it, as production's translucent black.
             // filmcraft: crates/ui-egui/src/panels/timeline/clips.rs:332 `draw_transition`.
-            draw.fill(&PaintShape::Rect(rect, CornerRadius::ZERO), draw.role(|c| c.surface.scrim));
+            draw.fill(&PaintShape::Rect(rect, CornerRadius::same(super::clips::CLIP_RADIUS)), draw.role(|c| c.surface.scrim));
             super::clips::stripes(&draw, rect, look);
             if info.kind == TransitionKind::Audio {
                 draw.stroke(&PaintShape::Path(vec![rect.left_bottom(), rect.right_top()]), StrokeWidth::Hairline, look.outline);
             }
             let edge =
                 if info.selected || info.copy { (StrokeWidth::Medium, draw.role(|c| c.accent.solid)) } else { (StrokeWidth::Hairline, look.outline) };
-            draw.stroke(&PaintShape::Rect(rect, CornerRadius::ZERO), edge.0, edge.1);
+            draw.stroke(&PaintShape::Rect(rect, CornerRadius::same(super::clips::CLIP_RADIUS)), edge.0, edge.1);
             let run = TextRun::new(info.name.as_str()).role(TypeRole::Caption).color(look.outline);
             let size = draw.layout(&run, f32::INFINITY).size();
             let tag = Rect::from_min_size(rect.min, size + vec2(2.0 * look.pad, 0.0));
             if rect.contains_rect(tag) {
-                draw.fill(&PaintShape::Rect(tag, CornerRadius::ZERO), draw.role(|c| c.surface.canvas));
+                draw.fill(&PaintShape::Rect(tag, CornerRadius::same(super::clips::CLIP_RADIUS)), draw.role(|c| c.surface.canvas));
                 draw.text(tag.shrink2(vec2(look.pad, 0.0)), &run);
             }
         }

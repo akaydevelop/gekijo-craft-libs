@@ -53,7 +53,7 @@ pub mod waveform;
 pub use angles::{AngleCell, AngleGrid, AngleGridOutput, AngleSecondary, AngleWords};
 pub use clips::{
     ClipContent, ClipFace, ClipFill, ClipLane, ClipLaneEvents, ClipLaneOutput, ClipLaneStyle, ClipLook, ContextTarget, LineOwner, LockedClips,
-    ThumbnailMode, TimelineTool, eased_thumbnail_tiles, edge_trim, thumbnail_tiles,
+    CLIP_INSET, CLIP_RADIUS, clip_corners, ThumbnailMode, TimelineTool, eased_thumbnail_tiles, edge_trim, thumbnail_tiles,
 };
 pub use drops::{DropBand, DropHover, DropPreview, TimelineDrop};
 pub use graph::{
