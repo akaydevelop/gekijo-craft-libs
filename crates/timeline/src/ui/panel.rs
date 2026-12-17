@@ -387,6 +387,9 @@ pub struct TimelineRow {
     pub visible: Rect,
     /// The left edge of the row's lane.
     pub lane_left: f32,
+    /// Mod: the right edge of the row's lane, short of a docked scroll bar beside it, so a host's rule across the row
+    /// stops at the lane and does not cross the bar.
+    pub lane_right: f32,
 }
 
 impl<'a, M: TimelineModel> Timeline<'a, M> {
@@ -1563,6 +1566,7 @@ impl<M: TimelineModel> Timeline<'_, M> {
                             rect: row.shown.as_ref()?.rect,
                             visible: row.visible?,
                             lane_left: row.lane_left()?,
+                            lane_right: row.shown.as_ref().and_then(lane_right_of)?,
                         })
                     })
                     .collect();
@@ -1683,6 +1687,11 @@ fn placed_rows(
 /// The left edge of a shown row's lane cell.
 fn lane_left_of(row: &ShownRow<TrackId>) -> Option<f32> {
     row.cells.iter().find(|(key, _)| *key == LANE).map(|(_, rect)| rect.left())
+}
+
+/// Mod: the right edge of a shown row's lane cell.
+fn lane_right_of(row: &ShownRow<TrackId>) -> Option<f32> {
+    row.cells.iter().find(|(key, _)| *key == LANE).map(|(_, rect)| rect.right())
 }
 
 impl PlacedRow {
